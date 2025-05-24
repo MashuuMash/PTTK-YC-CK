@@ -1,7 +1,7 @@
 <?php
 
-session_start(); // Start the session
-require_once 'db.php'; // Check if user is logged in 
+session_start();
+require_once 'db.php';
 $isLoggedIn = isset($_SESSION['account_id']);
 $accountId = $isLoggedIn ? $_SESSION['account_id'] : null; ?>
 <?php
@@ -22,18 +22,12 @@ if ($isLoggedIn) {
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/style.css"> <!-- Sử dụng link tuyệt đối tính từ root, vì vậy có dấu / đầu tiên -->
-    <!-- Add to your head section -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
-
-
+    <link rel="stylesheet" href="/style.css">
     <title>Home Page</title>
 </head>
 
 <body>
-    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <a class="navbar-brand" href="#">Note Program</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
@@ -69,17 +63,12 @@ if ($isLoggedIn) {
     </nav>
 
     <div class="container-fluid p-3">
-        <!-- Add to your body -->
         <div id="alertsContainer" class="position-fixed top-0 end-0 p-3" style="z-index: 1100"></div>
 
-
-        <!-- Body -->
         <div class="p-3" id="userNotes">
             <div class="p-4">
                 <h1><b>Welcome to the Note Program</b></h1>
-                
 
-                <!-- Sorting & View Switcher -->
                 <div class="toolbar-row mb-3 d-flex justify-content-center align-items-center">
                     <div class="col-auto">
                         <button class="btn btn-primary" id="newNoteBtn" data-toggle="modal" data-target="#noteModal">New
@@ -101,7 +90,8 @@ if ($isLoggedIn) {
 
                     </div>
                     <div class="col-auto">
-                        <button type="button" class="btn btn-outline-secondary" id="editLabelBtn" onclick="openLabelModal()">
+                        <button type="button" class="btn btn-outline-secondary" id="editLabelBtn"
+                            onclick="openLabelModal()">
                             Edit Labels
                         </button>
                     </div>
@@ -109,7 +99,6 @@ if ($isLoggedIn) {
                     <div class="col-auto">
                         <select class="form-control" id="filterLabelSelect" style="width: auto;">
                             <option value="">All Labels</option>
-                            <!-- Label options will be populated by JS -->
                         </select>
                     </div>
                     <div class="col-auto">
@@ -119,19 +108,14 @@ if ($isLoggedIn) {
                 </div>
             </div>
 
-            <!-- Note List in Grid or List View -->
             <div class="row" id="noteGrid">
-                <!-- Notes will be dynamically inserted here -->
             </div>
             <div>
                 <ul class="note-list" id="noteList" style="display: none;">
-                    <!-- Notes will be dynamically inserted here in list format -->
                 </ul>
             </div>
         </div>
-
     </div>
-    <!-- Modal for Creating/Editing Notes -->
 
     <div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
         <div class="modal-dialog">
@@ -151,8 +135,6 @@ if ($isLoggedIn) {
                             <label class="form-check-label" for="notePinned">Pin this note</label>
                             <div>Label</div>
                             <div id="noteLabelsChecklist" class="mb-3">
-
-                                <!-- Label checkboxes will be rendered here by JS -->
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -164,7 +146,7 @@ if ($isLoggedIn) {
             </div>
         </div>
     </div>
-    <!-- Modal for Label Management -->
+
     <div class="modal fade" id="labelModal" tabindex="-1" role="dialog" aria-labelledby="labelModalLabel"
         aria-hidden="true">
         <div class="modal-dialog" role="document">
@@ -174,7 +156,6 @@ if ($isLoggedIn) {
                 </div>
                 <div class="modal-body">
                     <div class="container-fluid" id="noteLabelsSelect">
-                        <!-- Labels will be populated here as rows instead of li -->
                     </div>
 
                     <div class="input-group mt-3">
@@ -192,8 +173,6 @@ if ($isLoggedIn) {
         </div>
     </div>
 
-    <!-- Lock/Unlock/Change Password Modal -->
-    <!-- Lock Options Modal -->
     <div class="modal fade" id="lockOptionsModal" tabindex="-1" aria-labelledby="lockOptionsModalLabel"
         aria-hidden="true">
         <div class="modal-dialog">
@@ -208,7 +187,7 @@ if ($isLoggedIn) {
             </div>
         </div>
     </div>
-    <!-- Enable Lock Modal -->
+
     <div class="modal fade" id="lockEnableModal" tabindex="-1" aria-labelledby="lockEnableModalLabel"
         aria-hidden="true">
         <div class="modal-dialog">
@@ -233,7 +212,7 @@ if ($isLoggedIn) {
             </div>
         </div>
     </div>
-    <!-- Unlock Modal -->
+
     <div class="modal fade" id="lockUnlockModal" tabindex="-1" aria-labelledby="lockUnlockModalLabel"
         aria-hidden="true">
         <div class="modal-dialog">
@@ -257,7 +236,7 @@ if ($isLoggedIn) {
             </div>
         </div>
     </div>
-    <!-- Change Password Modal -->
+
     <div class="modal fade" id="lockChangeModal" tabindex="-1" aria-labelledby="lockChangeModalLabel"
         aria-hidden="true">
         <div class="modal-dialog">
@@ -285,7 +264,7 @@ if ($isLoggedIn) {
             </div>
         </div>
     </div>
-    <!-- Disable Password Modal -->
+
     <div class="modal fade" id="lockDisableModal" tabindex="-1" aria-labelledby="lockDisableModalLabel"
         aria-hidden="true">
         <div class="modal-dialog">
@@ -309,7 +288,6 @@ if ($isLoggedIn) {
         </div>
     </div>
 
-    <!-- View Note Modal -->
     <div class="modal fade" id="viewNoteModal" tabindex="-1" aria-labelledby="viewNoteModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content custom-modal">
@@ -336,15 +314,12 @@ if ($isLoggedIn) {
                     <h5 class="modal-title">Share Note</h5>
                 </div>
                 <div class="modal-body">
-                    <!-- Select Note -->
                     <div class="form-group">
                         <label for="shareNoteSelect">Select Note</label>
                         <select class="form-control" id="shareNoteSelect" required>
-        <option value="" disabled selected>Please select a note...</option>
-    </select>
+                            <option value="" disabled selected>Please select a note...</option>
+                        </select>
                     </div>
-
-                    <!-- Add Recipient -->
                     <div class="input-group my-3">
                         <input type="email" class="form-control" id="recipientEmailInput" placeholder="Recipient email">
                         <select class="form-select w-auto" id="permissionSelect">
@@ -353,8 +328,6 @@ if ($isLoggedIn) {
                         </select>
                         <button type="button" class="btn btn-primary" id="addRecipientBtn">Add</button>
                     </div>
-
-                    <!-- Recipient List -->
                     <ul class="list-group" id="recipientList"></ul>
                 </div>
 
@@ -366,10 +339,11 @@ if ($isLoggedIn) {
     </div>
     <script src="http://localhost:3000/socket.io/socket.io.js"></script>
 
+
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <script src="/main.js"></script> <!-- Sử dụng link tuyệt đối tính từ root, vì vậy có dấu / đầu tiên -->
+    <script src="/main.js"></script>
 </body>
 
 </html>

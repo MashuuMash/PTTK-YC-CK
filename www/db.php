@@ -15,7 +15,8 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\SMTP;
 
-function executeQuery($conn, $sql, $params = [], $types = "") {
+function executeQuery($conn, $sql, $params = [], $types = "")
+{
     $stmt = $conn->prepare($sql);
     if (!empty($params)) {
         if (empty($types)) {
@@ -28,7 +29,8 @@ function executeQuery($conn, $sql, $params = [], $types = "") {
 }
 
 
-function activeAccount($conn, $email, $token) {
+function activeAccount($conn, $email, $token)
+{
     $sql = 'SELECT verification_token, is_verified FROM account WHERE email = ?';
     $stm = $conn->prepare($sql);
     $stm->bind_param('s', $email);

@@ -1,17 +1,16 @@
 <?php
 session_start();
-require_once 'db.php'; // make sure this includes your DB connection
+require_once 'db.php';
 
 header('Content-Type: application/json');
 
-// Only allow POST
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['error' => 'Only POST allowed']);
     exit;
 }
 
-// Read and parse JSON body
 $data = json_decode(file_get_contents('php://input'), true);
 $email = trim($data['email'] ?? '');
 

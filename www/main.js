@@ -1,4 +1,3 @@
-// Global application state
 const appState = {
     auth: {
         isLoggedIn: false,
@@ -20,7 +19,7 @@ const appState = {
 document.addEventListener('DOMContentLoaded', async () => {
     if (document.getElementById('uniq_profile1')) {
 
-        // 1. Check authentication status
+        //Check authentication status
         const authResponse = await fetch('/setup.php');
 
         if (!authResponse.ok) throw new Error('Auth check failed');
@@ -30,8 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const authData = await authResponse.json();
         Object.assign(appState, authData);
-        console.log('Auth data:', authData);
-        // 2. Apply preferences
+        //Apply preferences
         applyPreferences(appState.preferences);
     }
 
@@ -44,7 +42,7 @@ let editingNote = null;
 
 
 let shareCheck = document.getElementById('userNotes');
-// Function to initialize DOM elements
+//Function to initialize DOM elements
 let domElements;
 function initializeDOMElements() {
     domElements = {
@@ -75,10 +73,10 @@ function initializeDOMElements() {
 
 
 
-// Initialize application
+//Initialize application
 async function initApp() {
     try {
-        // 1. Check authentication status
+        //Check authentication status
         const authResponse = await fetch('/setup.php');
 
         if (!authResponse.ok) throw new Error('Auth check failed');
@@ -88,14 +86,13 @@ async function initApp() {
 
         const authData = await authResponse.json();
         Object.assign(appState, authData);
-        console.log('Auth data:', authData);
-        // 2. Apply preferences
+        //Apply preferences
         applyPreferences(appState.preferences);
 
-        // 3. Handle authentication state
+        //Handle authentication state
         if (appState.auth.isLoggedIn) {
-            initializeDOMElements(); 
-            
+            initializeDOMElements();
+
             await Promise.all([fetchNotes(), fetchLabels()]);
 
             if (!appState.auth.isVerified) {
@@ -113,67 +110,92 @@ async function initApp() {
 }
 
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const sendCodeBtn = document.getElementById('sendCodeBtn');
     const otpSection = document.getElementById('otpSection');
     const emailInput = document.getElementById('email');
     const verifyForm = document.getElementById('verifyForm');
     if (sendCodeBtn && otpSection && emailInput && verifyForm) {
-        sendCodeBtn.addEventListener('click', function() {
-            if(emailInput.value.trim() !== "") {
+        sendCodeBtn.addEventListener('click', function () {
+            if (emailInput.value.trim() !== "") {
                 sendCodeBtn.disabled = true;
                 fetch('forgot_password.php', {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: `action=send_otp&email=${encodeURIComponent(emailInput.value)}`
                 })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        otpSection.style.display = 'block';
-                    } else {
-                        alert(data.error || 'Failed to send OTP');
-                        sendCodeBtn.disabled = false;
-                    }
-                });
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            otpSection.style.display = 'block';
+                        } else {
+                            alert(data.error || 'Failed to send OTP');
+                            sendCodeBtn.disabled = false;
+                        }
+                    });
             }
         });
-        verifyForm.addEventListener('submit', function(e) {
+        verifyForm.addEventListener('submit', function (e) {
             e.preventDefault();
             const otp = document.getElementById('otp').value;
             fetch('forgot_password.php', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: `action=verify_otp&email=${encodeURIComponent(emailInput.value)}&otp=${encodeURIComponent(otp)}`
             })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success && data.token) {
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.token) {
 
-                    window.location.href = `reset_password.php?token=${encodeURIComponent(data.token)}`;
-                } else {
-                    alert(data.error || 'Invalid OTP');
-                }
-            });
+                        window.location.href = `reset_password.php?token=${encodeURIComponent(data.token)}`;
+                    } else {
+                        alert(data.error || 'Invalid OTP');
+                    }
+                });
         });
     }
 });
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const profilePic = document.getElementById('profilePic');
     const profilePicInput = document.getElementById('profilePicInput');
     const profilePicForm = document.getElementById('profilePicForm');
 
     if (profilePic && profilePicInput && profilePicForm) {
-        profilePic.addEventListener('click', function() {
+        profilePic.addEventListener('click', function () {
             profilePicInput.click();
         });
 
-        profilePicInput.addEventListener('change', function() {
+        profilePicInput.addEventListener('change', function () {
             if (profilePicInput.files.length > 0) {
                 profilePicForm.submit();
             }
         });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const changePasswordCheck = document.getElementById('changePasswordCheck');
+    const passwordFields = document.getElementById('passwordFields');
+    if (changePasswordCheck && passwordFields) {
+        changePasswordCheck.addEventListener('change', function () {
+            passwordFields.style.display = this.checked ? '' : 'none';
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const countdownEl = document.getElementById('countdownNEW');
+    if (countdownEl) {
+        let seconds = parseInt(countdownEl.textContent, 10) || 5;
+        const interval = setInterval(() => {
+            seconds--;
+            countdownEl.textContent = seconds;
+            if (seconds <= 0) {
+                clearInterval(interval);
+                window.location.href = '/index.php';
+            }
+        }, 1000);
     }
 });
 
@@ -204,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
-// Setup note management functionality
+//setup note management functionality
 async function setupNoteManagement() {
     //fetch data
     await Promise.all([fetchNotes(), fetchLabels()]);
@@ -215,14 +237,14 @@ async function setupNoteManagement() {
 
 }
 
-// Fetch data functions
+//Fetch data functions
 async function fetchNotes() {
     try {
         const response = await fetch('/notes.php');
         if (!response.ok) throw new Error('Failed to fetch notes');
 
         const data = await response.json();
-        //mpping labels array
+        //mapping labels array
         appState.notes = Array.isArray(data)
             ? data.map(note => ({
                 ...note,
@@ -254,9 +276,8 @@ async function fetchLabels() {
     }
 }
 
-// UI Functions
+//UI Functions
 function displayNotes(notesToDisplay = appState.notes) {
-    console.log('displayNotes isGridView:', appState.isGridView);
     domElements.noteGrid.innerHTML = '';
     domElements.noteList.innerHTML = '';
     if (appState.isGridView) {
@@ -381,7 +402,7 @@ function createNoteListItem(note) {
     return li;
 }
 
-// Note CRUD Operations
+//Note CRUD Operations
 async function saveNote() {
     const title = domElements.noteTitle.value.trim();
     const content = domElements.noteContent.value.trim();
@@ -399,7 +420,7 @@ async function saveNote() {
         return;
     }
 
-    // Get the current note if editing
+    //Get the current note if editing
     let is_locked = false;
     let noteId = appState.currentNoteId || null;
     if (noteId) {
@@ -415,11 +436,10 @@ async function saveNote() {
         content,
         is_pinned: isPinned,
         labels: selectedLabels,
-        is_locked 
+        is_locked
     };
 
     try {
-        console.log('Saving note with data:', noteData);
         const response = await fetch('/notes.php', {
             method: noteId ? 'PUT' : 'POST',
             headers: {
@@ -454,7 +474,9 @@ async function openEditNoteModal(noteId = null) {
     }
 
     if (noteId) {
-        socket.emit('joinNote', noteId);
+        if (socket && typeof socket.emit === 'function') {
+            socket.emit('joinNote', noteId);
+        }
 
     } else {
         domElements.noteContent.removeEventListener('input', handleLocalEdit);
@@ -477,7 +499,6 @@ async function openEditNoteModal(noteId = null) {
         } catch (e) {
             console.warn('Failed to fetch latest note data for edit:', e);
         }
-        console.log('Editing note:', note);
         domElements.noteModalLabel.textContent = 'Edit Note';
         if (note) {
             domElements.noteTitle.value = note.title || '';
@@ -497,12 +518,12 @@ async function openEditNoteModal(noteId = null) {
                 }
             }
         }
-        editingNote = note; 
+        editingNote = note;
         renderLabelChecklist(note.labels);
         if (editOnlyFields) editOnlyFields.style.display = '';
         displayNotes();
     } else {
-        // New note
+        //New note
         domElements.noteModalLabel.textContent = 'New Note';
         domElements.noteTitle.value = '';
         domElements.noteContent.value = '';
@@ -522,7 +543,7 @@ async function openEditNoteModal(noteId = null) {
             }
         }
 
-        // Hide pin and label section
+        //Hide pin and label section
         if (editOnlyFields) editOnlyFields.style.display = 'none';
         displayNotes();
     }
@@ -554,9 +575,9 @@ async function deleteNote(noteId) {
     }
 }
 
-// Handling preferences
+//Handling preferences
 function applyPreferences(prefs) {
-    // Map size
+    //Map size
     const fontSizeMap = {
         small: '10px',
         medium: '16px',
@@ -565,7 +586,7 @@ function applyPreferences(prefs) {
     const cssFontSize = fontSizeMap[prefs.font_size] || '16px';
     document.documentElement.style.setProperty('--font-size', cssFontSize);
 
-    // Map color
+    //Map color
     const noteColorMap = {
         default: { bg: '#fff', text: '#212529' },
         yellow: { bg: '#fffbe6', text: '#856404' },
@@ -639,14 +660,13 @@ function setupEventListeners() {
 
     domElements.toggleViewBtn.addEventListener('click', () => {
         appState.isGridView = !appState.isGridView;
-        console.log('Toggled isGridView:', appState.isGridView);
         domElements.toggleViewBtn.innerHTML = appState.isGridView
             ? '<i class="bi bi-list-ul"></i> List View'
             : '<i class="bi bi-grid"></i> Grid View';
         displayNotes();
     });
 
-    // Sort select
+    //Sort select
     domElements.sortSelect.addEventListener('change', () => {
         const sortBy = domElements.sortSelect.value;
 
@@ -656,7 +676,7 @@ function setupEventListeners() {
 
         if (sortBy === 'title') {
             unpinnedNotes.sort((a, b) => a.title.localeCompare(b.title));
-        } else { 
+        } else {
             unpinnedNotes.sort((a, b) => new Date(b.date_modified) - new Date(a.date_modified));
         }
 
@@ -664,19 +684,19 @@ function setupEventListeners() {
         displayNotes(sortedNotes);
     });
 
-    // Search input
+    //Search input
     domElements.searchInput.addEventListener('input', () => {
         const query = domElements.searchInput.value.toLowerCase();
         if (!query) {
-            if(shareCheck) {
-            displayNotes();
-            return;
+            if (shareCheck) {
+                displayNotes();
+                return;
+            }
+            else {
+                displaySharedNotes();
+                return;
+            }
         }
-        else{
-            displaySharedNotes();
-            return;
-        }
-    }
         const filteredNotes = appState.notes.filter(note => {
             const labelNames = note.labels.map(labelId => {
                 const label = appState.labels.find(l => l.id == labelId);
@@ -686,17 +706,16 @@ function setupEventListeners() {
                 note.content.toLowerCase().includes(query) ||
                 labelNames.includes(query);
         });
-        if(shareCheck) {
-        displayNotes(filteredNotes);
+        if (shareCheck) {
+            displayNotes(filteredNotes);
         }
-        else{
+        else {
             displaySharedNotes(filteredNotes);
         }
     });
 
-    // Modal hidden event
+    //Modal hidden event
     $('#noteModal').on('hidden.bs.modal', async function () {
-        console.log('Modal hidden');
         appState.currentNoteId = null;
         if (document.getElementById('userNotes')) {
             await fetchNotes();
@@ -706,13 +725,12 @@ function setupEventListeners() {
             await fetchSharedNotes();
             displayNotes();
         }
-        autosaveNote();
 
     });
 
-    // Event set up for edit and delete and lock buttons
+    //Event listener set up for edit and delete and lock buttons
     document.addEventListener('click', (e) => {
-        // Edit
+        //Edit
         if (e.target.closest('.edit-note-btn')) {
             const noteId = e.target.closest('.edit-note-btn').dataset.id;
             const note = appState.notes.find(n => n.id == noteId);
@@ -725,9 +743,8 @@ function setupEventListeners() {
                 openEditNoteModal(noteId);
             }
         }
-        
         if (document.getElementById('userNotes')) {
-            // Delete
+            //Delete
             if (e.target.closest('.delete-note-btn')) {
                 const noteId = e.target.closest('.delete-note-btn').dataset.id;
                 const note = appState.notes.find(n => n.id == noteId);
@@ -742,7 +759,7 @@ function setupEventListeners() {
                     }
                 }
             }
-            // Lock/Unlock
+            //Lock/Unlock
             if (e.target.closest('.lock-note-btn')) {
                 const noteId = e.target.closest('.lock-note-btn').dataset.id;
                 const note = appState.notes.find(n => n.id == noteId);
@@ -755,7 +772,7 @@ function setupEventListeners() {
                 }
             }
 
-            // Dynamic fetch recipient list for selected note
+            //Dynamic fetch recipient list for selected note
             domElements.shareNoteSelect.addEventListener('change', async () => {
                 const noteId = domElements.shareNoteSelect.value;
                 if (!noteId) return;
@@ -768,8 +785,6 @@ function setupEventListeners() {
                     appState.currentNoteId = noteId;
                     const data = await res.json();
 
-                    // Assuming data.recipients or similar is returned — let's define below how PHP should respond
-                    console.log(data.recipients);
                     if (data.recipients && Array.isArray(data.recipients)) {
                         currentRecipients = data.recipients.map(r => ({
                             email: r.email,
@@ -789,7 +804,8 @@ function setupEventListeners() {
         }
     });
 
-
+    document.getElementById('noteTitle').addEventListener('input', autosaveNote);
+    document.getElementById('noteContent').addEventListener('input', autosaveNote);
 
     if (document.getElementById('userNotes')) {
         domElements.newNoteBtn.addEventListener('click', () => {
@@ -802,7 +818,6 @@ function setupEventListeners() {
         });
         //fetch new notes after each change
         $('#labelModal').on('hidden.bs.modal', async function () {
-            console.log('Modal hidden');
             appState.currentNoteId = null;
             if (document.getElementById('userNotes')) {
                 await fetchNotes();
@@ -813,7 +828,7 @@ function setupEventListeners() {
                 displayNotes();
             }
         });
-        // Lock options switch modal
+        //Lock options switch modal
         $('#lockOptionChangeBtn').on('click', function () {
             const noteId = $('#lockOptionsModal').data('note-id');
             $('#lockOptionsModal').modal('hide');
@@ -826,7 +841,7 @@ function setupEventListeners() {
         });
 
 
-        // Enable lock modal 
+        //Enable lock modal 
         $('#lockEnableModalActionBtn').on('click', function () {
             const noteId = $('#lockEnableModal').data('note-id');
             const pw = $('#lockEnablePasswordInput').val();
@@ -834,14 +849,14 @@ function setupEventListeners() {
             lockNote(noteId, pw, pw2);
         });
 
-        // Unlock modal
+        //Unlock modal
         $('#lockUnlockModalActionBtn').on('click', function () {
             const noteId = $('#lockUnlockModal').data('note-id');
             const pw = $('#lockUnlockPasswordInput').val();
             unlockNote(noteId, pw);
         });
 
-        // Change password modal
+        //Change password modal
         $('#lockChangeModalActionBtn').on('click', function () {
             const noteId = $('#lockChangeModal').data('note-id');
             const oldPw = $('#lockChangeOldPasswordInput').val();
@@ -850,7 +865,7 @@ function setupEventListeners() {
             changeNotePassword(noteId, oldPw, newPw, newPw2);
         });
 
-        // Disable password modal
+        //Disable password modal
         $('#lockDisableModalActionBtn').on('click', function () {
             const noteId = $('#lockDisableModal').data('note-id');
             const pw = $('#lockDisablePasswordInput').val();
@@ -858,9 +873,6 @@ function setupEventListeners() {
         });
     }
 }
-
-
-
 
 function getNoteStatusIcons(note) {
     let icons = '';
@@ -870,7 +882,6 @@ function getNoteStatusIcons(note) {
     if (note.is_locked) {
         icons += '<i class="bi bi-lock-fill text-warning me-1" title="Password Protected"></i>';
     }
-    console.log('Shared note IDs:', sharedNoteIds);
     if (sharedNoteIds.has(Number(note.id))) {
         icons += '<i class="bi bi-people-fill text-success me-1" title="Shared"></i>';
     }
@@ -885,7 +896,7 @@ function renderLabelList(labels) {
         const row = document.createElement('div');
         row.className = 'd-flex align-items-center mb-2';
 
-        // Label name input (autosave on change)
+        //Label name input (autosave on change)
         const input = document.createElement('input');
         input.type = 'text';
         input.className = 'form-control form-control-sm mr-2';
@@ -932,8 +943,8 @@ function renderLabelList(labels) {
     });
 }
 
-// Label Functions
-// Function to handle label modal opening
+//Label Functions
+//Function to handle label modal opening
 function openLabelModal() {
     fetch('/labels.php')
         .then(res => res.json())
@@ -946,7 +957,7 @@ function openLabelModal() {
 }
 
 
-// Event listeners for label management
+//Event listeners for label management
 document.getElementById('addLabelBtn').addEventListener('click', async () => {
     const labelName = document.getElementById('newLabelInput').value.trim();
     if (!labelName) return;
@@ -1057,8 +1068,6 @@ function autosaveNote() {
                     appState.currentNoteId = data.id;
                 }
 
-                console.log('Note autosaved');
-
                 //Emit changes via WebSocket to other clients
                 if (socket && socket.connected && noteId) {
                     socket.emit('editNote', {
@@ -1132,7 +1141,7 @@ async function lockNote(noteId, password, confirmPassword) {
                 ...noteData,
                 is_locked: true,
                 lock_password: password
-            }) 
+            })
         });
         if (!response.ok) throw new Error('Failed to lock note');
         $('#lockEnableModal').modal('hide');
@@ -1259,7 +1268,6 @@ function showViewNoteModal(note) {
     $('#viewNoteTitle').text(note.title);
     $('#viewNoteContent').text(note.content);
 
-    // Images: note.images should be an array of URLs or base64 strings
     const imagesContainer = $('#viewNoteImages');
     imagesContainer.empty();
     if (Array.isArray(note.images)) {
@@ -1282,8 +1290,7 @@ async function fetchSharedNoteIds() {
         const data = await response.json();
         const ids = Array.isArray(data.note_ids) ? data.note_ids : [];
 
-        sharedNoteIds = new Set(ids.map(Number)); // ensure numbers
-        console.log('Shared note IDs:', sharedNoteIds);
+        sharedNoteIds = new Set(ids.map(Number));
     } catch (error) {
         console.error('Error fetching shared note IDs:', error);
     }
@@ -1297,7 +1304,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function initSharedApp() {
     try {
-        // 1. Check authentication status
+        //Check authentication status
         const authResponse = await fetch('/setup.php');
 
         if (!authResponse.ok) throw new Error('Auth check failed');
@@ -1307,20 +1314,17 @@ async function initSharedApp() {
 
         const authData = await authResponse.json();
         Object.assign(appState, authData);
-        console.log('Auth data:', authData);
-        // 2. Apply preferences
+
+        //Apply preferences
         applyPreferences(appState.preferences);
 
-        // 3. Handle authentication state
+        //Handle authentication state
         if (appState.auth.isLoggedIn) {
             // Load user data
             await Promise.all([fetchSharedNotes(), fetchLabels()]);
-
-
             if (!appState.auth.isVerified) {
                 showVerificationWarning();
             }
-
             // Initialize UI for logged-in users
             setupSharedNoteManagement();
         } else {
@@ -1338,10 +1342,7 @@ async function fetchSharedNotes() {
         if (!response.ok) throw new Error('Failed to fetch notes');
 
         const data = await response.json();
-        // Debug: log the raw data returned from backend
-        console.log('Fetched shared notes (raw):', data);
 
-        // Support both array and {notes: array} response
         const notesArr = Array.isArray(data) ? data : data.notes;
         appState.notes = Array.isArray(notesArr)
             ? notesArr.map(note => ({
@@ -1349,9 +1350,6 @@ async function fetchSharedNotes() {
                 labels: Array.isArray(note.labels) ? note.labels : []
             }))
             : [];
-
-        // Debug: log the updated appState.notes
-        console.log('appState.notes after fetch:', appState.notes);
 
         return appState.notes;
     } catch (error) {
@@ -1363,17 +1361,14 @@ async function fetchSharedNotes() {
 
 
 async function setupSharedNoteManagement() {
-    //fetch data
     await Promise.all([fetchSharedNotes(), fetchLabels()]);
     updateLabelDropdown();
-    //display notes
     displaySharedNotes();
     setupEventListeners();
 
 }
 
 function displaySharedNotes(notesToDisplay = appState.notes) {
-    console.log('displayNotes isGridView:', appState.isGridView);
     domElements.noteGrid.innerHTML = '';
     domElements.noteList.innerHTML = '';
     if (appState.isGridView) {
@@ -1458,8 +1453,8 @@ function createSharedNoteListItem(note) {
 
         <div class="mt-2 mb-2">
             ${note.is_locked
-                ? '<span class="text-muted"><i class="bi bi-lock-fill"></i> Locked</span>'
-                : escapeHtml(note.content.substring(0, 200)) + (note.content.length > 200 ? '...' : '')}
+            ? '<span class="text-muted"><i class="bi bi-lock-fill"></i> Locked</span>'
+            : escapeHtml(note.content.substring(0, 200)) + (note.content.length > 200 ? '...' : '')}
         </div>
 
         ${!note.is_locked ? `
@@ -1517,7 +1512,6 @@ async function validateAndAddRecipient() {
     };
 
     currentRecipients.push(recipient);
-    console.log('Current recipients:', currentRecipients);
     renderRecipientList();
 
     domElements.recipientEmailInput.value = '';
@@ -1535,7 +1529,7 @@ async function checkEmailExists(email) {
         });
 
         const data = await res.json();
-        return data; // { exists: true/false, user_id: optional }
+        return data;
     } catch (err) {
         console.error('Email check failed:', err);
         return { exists: false, error: true };
@@ -1543,11 +1537,6 @@ async function checkEmailExists(email) {
 }
 
 async function deleteSharedRecipient(noteId, recipientId) {
-    console.log('[DEBUG] Sending DELETE request to API with:', {
-        note_id: parseInt(noteId),
-        recipient_id: recipientId
-    });
-    
     try {
         const response = await fetch('/getsharednote.php', {
             method: 'DELETE',
@@ -1558,9 +1547,13 @@ async function deleteSharedRecipient(noteId, recipientId) {
             })
         });
 
-        const result = await response.json();
-        console.log('[DEBUG] Server response:', result);
-        return result.success;
+        const data = await res.json();
+        if (data.success) {
+            showAlert('Recipient deleted successfully!', 'success');
+            renderRecipientList();
+        } else {
+            showAlert('Failed to delete recipient.', 'danger');
+        }
     } catch (error) {
         console.error('Delete failed', error);
         return false;
@@ -1590,25 +1583,12 @@ function renderRecipientList(noteId) {
         const removeBtn = document.createElement('button');
         removeBtn.className = 'btn btn-sm btn-danger';
         removeBtn.textContent = 'Remove';
-        
+
         removeBtn.addEventListener('click', async () => {
-            console.log('[DEBUG] Remove clicked:', recipient);
-            console.log('[DEBUG] user_id:', recipient.user_id);
-            console.log('[DEBUG] Remove clicked for recipient:', recipient);
-            console.log('[DEBUG] Remove clicked for note:', appState.currentNoteId);
-
             if (recipient.user_id && appState.currentNoteId) {
-                console.log('[DEBUG] Attempting to delete recipient from server with:', {
-                    note_id: appState.currentNoteId,
-                    recipient_id: recipient.user_id
-                });
                 const success = await deleteSharedRecipient(appState.currentNoteId, recipient.user_id);
-
                 if (!success) {
-                    console.warn('[WARN] Server delete failed.');
                     return showAlert('Failed to remove recipient.', 'danger');
-                } else {
-                    console.log('[DEBUG] Recipient successfully removed from server.');
                 }
             }
 
@@ -1628,18 +1608,6 @@ function renderRecipientList(noteId) {
 async function submitShareNoteForm() {
 
     const noteId = domElements.shareNoteSelect.value;
-
-    const payload = {
-        action: 'share_note',
-        note_id: noteId,
-        recipients: currentRecipients
-    };
-
-    console.log('Sharing payload:', payload); 
-    if (!noteId || currentRecipients.length === 0) {
-        return showAlert('Please select a note and at least one recipient.', 'warning');
-    }
-
     try {
         const res = await fetch('getsharednote.php', {
             method: 'POST',
@@ -1654,7 +1622,6 @@ async function submitShareNoteForm() {
         const data = await res.json();
         if (data.success) {
             showAlert('Note shared successfully!', 'success');
-            currentRecipients = [];
             renderRecipientList();
         } else {
             showAlert('Failed to share note.', 'danger');
@@ -1665,8 +1632,6 @@ async function submitShareNoteForm() {
     }
 }
 
-
-// Add event listeners
 function initializeShareNoteEvents() {
     domElements.addRecipientBtn.addEventListener('click', validateAndAddRecipient);
 }
@@ -1683,7 +1648,7 @@ function openShareNoteModal() {
     ${notes.map(note => `<option value="${note.id}">${note.title}</option>`).join('')}
 `;
 
-            currentRecipients = []; 
+            currentRecipients = [];
             renderRecipientList();
             $('#shareNoteModal').modal('show');
         })
@@ -1696,10 +1661,14 @@ function openShareNoteModal() {
 
 
 // WebSocket setup
-let socket = null;        // socket.io client instance
-let isUpdatingFromSocket = false; // flag to prevent feedback loop
+let socket = null;
+let isUpdatingFromSocket = false;
 function initWebSocket() {
-    if (socket) return; // only init once
+    if (typeof io === 'undefined') {
+        console.warn('Socket.IO is not loaded.');
+        return;
+    }
+    if (socket) return;
     socket = io('http://localhost:3000');
 
     socket.on('connect', () => {
@@ -1708,10 +1677,10 @@ function initWebSocket() {
 
     // Receive live changes for the current note
     socket.on('noteUpdated', ({ noteId, content }) => {
-        if (noteId !== appState.currentNoteId) return; // ignore if not current note
+        if (noteId !== appState.currentNoteId) return;
         if (!domElements?.noteContent) return;
 
-        isUpdatingFromSocket = true; // prevent sending updates back again
+        isUpdatingFromSocket = true;
 
         // Update the textarea content without disturbing cursor position
         const editor = domElements.noteContent;

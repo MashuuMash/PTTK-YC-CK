@@ -12,7 +12,7 @@ CREATE TABLE `account` (
   `verification_token` VARCHAR(64),
   `reset_token` VARCHAR(64),
   `reset_token_expires` DATETIME,
-  `profile_picture` varchar(255)
+  `profile_picture` VARCHAR(255) DEFAULT 'www/images/default_pic.png'
 );
 
 -- Label Table (1 account : many labels)
@@ -35,15 +35,6 @@ CREATE TABLE `note` (
   `is_locked` BOOLEAN DEFAULT FALSE,
   `lock_password_hash` VARCHAR(255) DEFAULT NULL,
   FOREIGN KEY (`account_id`) REFERENCES `account`(`id`) ON DELETE CASCADE
-);
-
--- Attachment Table (1 note : many attachments)
-CREATE TABLE `attachment` (
-  `id` INT PRIMARY KEY AUTO_INCREMENT,
-  `note_id` INT NOT NULL,
-  `file_path` VARCHAR(255) NOT NULL,
-  `uploaded_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (`note_id`) REFERENCES `note`(`id`) ON DELETE CASCADE
 );
 
 -- Junction Table: Note - Label (many-to-many)
@@ -93,13 +84,10 @@ CREATE TABLE `preference` (
 -- Insert mock data
 -- =====================
 
--- Accounts (5 sample users)
-INSERT INTO account (email, display_name, password_hash, is_verified) VALUES
-('alice@example.com', 'Alice', 'hash1', TRUE),
-('bob@example.com', 'Bob', 'hash2', TRUE),
-('carol@example.com', 'Carol', 'hash3', TRUE),
-('dave@example.com', 'Dave', 'hash4', FALSE),
-('eve@example.com', 'Eve', 'hash5', TRUE);
+-- Accounts (2 sample users)
+INSERT INTO account (email, display_name, password_hash, is_verified, profile_picture) VALUES
+('alice@example.com', 'Alice', '$2y$12$9a2Jf.FsCkL9/.MW7u47tubz9xo46uHMShNuTTYFyQzwJC4x0LDvG', TRUE, 'default.png'),
+('bob@example.com', 'Bob', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', TRUE, 'default.png');
 
 -- Labels for Alice (id=1) and Bob (id=2)
 INSERT INTO label (account_id, name) VALUES
@@ -125,27 +113,24 @@ INSERT INTO note_label (note_id, label_id, user_id) VALUES
 (4, 4,2), -- App idea - Ideas
 (5, 5,2); -- Shopping list - ToDo
 
--- Attachments for note 1 and 3
-INSERT INTO attachment (note_id, file_path) VALUES
-(1, 'uploads/meeting_notes_img1.png'),
-(1, 'uploads/meeting_notes_img2.png'),
-(3, 'uploads/vacation_plan_img1.jpg');
-
 -- Shares
 -- Alice shares note 1 with Bob as 'edit'
 INSERT INTO shared_note (note_id, owner_id, shared_with_id, can_edit) VALUES
-(1, 1, 2, TRUE),  -- 'edit' = can_edit = TRUE
-(3, 1, 3, FALSE); -- 'read' = can_edit = FALSE
+(1, 1, 2, TRUE),   -- Alice shares her note 1 with Bob (edit)
+(2, 1, 2, FALSE),  -- Alice shares her note 2 with Bob (read-only)
+(3, 1, 2, TRUE),   -- Alice shares her note 3 with Bob (edit)
+(4, 2, 1, FALSE),  -- Bob shares his note 4 with Alice (read-only)
+(5, 2, 1, TRUE);  -- Bob shares his note 5 with Alice (edit)
 
 -- Share logs for share id 1 and 2
 INSERT INTO log (note_id, shared_with_id, action) VALUES
 (1, 2, 'Shared note with edit permission'),
 (1, 2, 'Bob edited the note'),
-(3, 3, 'Shared note with read-only permission');
+(2, 2, 'Shared note with read-only permission'),
+(3, 2, 'Shared note with edit permission'),
+(4, 1, 'Shared note with read-only permission'),
+(5, 1, 'Shared note with edit permission');
 
 INSERT INTO preference (account_id, font_size, theme, note_color) VALUES
 (1, 'medium', 'dark', 'default'),
-(2, 'large', 'dark', 'blue'),
-(3, 'small', 'light', 'green'),
-(4, 'medium', 'dark', 'default'),
-(5, 'medium', 'light', 'yellow');
+(2, 'large', 'light', 'blue');

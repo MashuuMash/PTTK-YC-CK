@@ -20,7 +20,7 @@ $stmt = executeQuery($conn, "
 $note_ids = [];
 $result = $stmt->get_result();
 while ($row = $result->fetch_assoc()) {
-    $note_ids[] = (int)$row['note_id'];
+    $note_ids[] = (int) $row['note_id'];
 }
 
 echo json_encode(['note_ids' => $note_ids]);

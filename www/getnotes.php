@@ -10,7 +10,6 @@ if (!$userId) {
     exit;
 }
 
-// Fetch only basic info needed for the share modal
 $stmt = executeQuery($conn,
     "SELECT id, title FROM note WHERE account_id = ? ORDER BY date_modified DESC",
     [$userId]

@@ -13,7 +13,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
 
-    // Validation
     if (empty($email) || empty($display_name) || empty($password)) {
         $error = "All fields are required";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -21,33 +20,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($password !== $confirm_password) {
         $error = "Passwords don't match";
     } else {
-        // Check if email exists
         $stmt = executeQuery($conn, "SELECT id FROM account WHERE email = ?", [$email]);
         if ($stmt->get_result()->num_rows > 0) {
             $error = "Email already registered";
         } else {
-            // Create account
             $password_hash = password_hash($password, PASSWORD_BCRYPT);
             $verification_token = bin2hex(random_bytes(16));
-            
-            $stmt = executeQuery($conn,
+
+            $stmt = executeQuery(
+                $conn,
                 "INSERT INTO account (email, display_name, password_hash, verification_token) VALUES (?, ?, ?, ?)",
                 [$email, $display_name, $password_hash, $verification_token]
             );
-            
+
             if ($stmt->affected_rows > 0) {
                 $account_id = $stmt->insert_id;
-                
-                // Set default preferences
-                executeQuery($conn,
+
+                executeQuery(
+                    $conn,
                     "INSERT INTO preference (account_id) VALUES (?)",
                     [$account_id]
                 );
-                
-                // Send verification email
+
                 sendVerificationEmail($email, $verification_token);
-                
-                // Auto-login
+
                 $_SESSION['account_id'] = $account_id;
                 $_SESSION['email'] = $email;
                 $_SESSION['display_name'] = $display_name;
@@ -57,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'theme' => 'light',
                     'note_color' => 'default'
                 ];
-                
+
                 header("Location: index.php");
                 exit;
             }
@@ -70,35 +66,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Register</title>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-	<link rel="stylesheet" href="/style.css">
-    <style>
-        .container { max-width: 500px; margin-top: 50px; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
     <div id="regis_box" class="container">
         <h2 class="text-center mb-4">Register</h2>
-        
+
         <?php if ($error): ?>
             <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
-        
+
         <?php if ($success): ?>
             <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
         <?php else: ?>
             <form method="POST">
                 <div class="form-group">
                     <label>Email</label>
-                    <input type="email" name="email" class="form-control" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
+                    <input type="email" name="email" class="form-control" required
+                        value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
                 </div>
                 <div class="form-group">
                     <label>Display Name</label>
-                    <input type="text" name="display_name" class="form-control" required value="<?= htmlspecialchars($_POST['display_name'] ?? '') ?>">
+                    <input type="text" name="display_name" class="form-control" required
+                        value="<?= htmlspecialchars($_POST['display_name'] ?? '') ?>">
                 </div>
                 <div class="form-group">
                     <label>Password</label>
@@ -115,10 +112,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         <?php endif; ?>
     </div>
-    
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-	<script src="/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="/main.js"></script>
 </body>
+
 </html>

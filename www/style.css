@@ -46,17 +46,14 @@ h1{
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-/* Notes styling */
 .pinned-note {
     border-left: 4px solid var(--bs-primary);
 }
 
-/* Labels styling */
 .labels {
     margin: 8px 0;
 }
 
-/* Card styling */
 @keyframes fadeInUp {
     from {
         opacity: 0;
@@ -113,8 +110,6 @@ h1{
     max-width: 320px;
 }
 
-
-/* List item styling */
 .list-group-item {
     transition: background-color 0.2s;
 }
@@ -123,7 +118,6 @@ h1{
     background-color: rgba(0, 0, 0, 0.03);
 }
 
-/* Alerts styling */
 .alert {
     max-width: 400px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
@@ -318,13 +312,15 @@ h1{
 }
 }
 /*-------------------------------------------------------------- */
-/* Responsive grid */
+
+/*------------------------Responsive---------------------------- */
 @media (max-width: 768px) {
     #noteGrid .col-md-4 {
         flex: 0 0 100%;
         max-width: 100%;
     }
 }
+/*-------------------------------------------------------------- */
 
 /*------------------------Warning------------------------------ */
 .warningDiv {
@@ -337,7 +333,9 @@ h1{
     max-width: 90vw;
     pointer-events: auto;
 }
-/* Navbar styling */
+/*-------------------------------------------------------------- */
+
+/*-------------------------NavBar------------------------------- */
 .navbar {
     background: rgba(44, 62, 80, 0.85) !important;
     backdrop-filter: blur(6px);
@@ -347,29 +345,14 @@ h1{
     font-family: "Times New Roman", Times, serif !important;
 }
 
-
-.dark {
-    background-color: #121212;
-    color: #ffffff;
-    .custom-modal {
-  background-color: #2c3e50; /* Dark Blue */
-  color: #ecf0f1;             /* Light Gray Text */
-}
-
+/*-----------------------Modal---------------------------------- */
 .custom-modal .modal-header,
 .custom-modal .modal-footer {
-  border-color: #34495e; /* Slightly different shade for header/footer borders */
+  border-color: #34495e;
 }
+/*-------------------------------------------------------------- */
 
-}
-
-.light  {
-    background-color: whitesmoke;
-    color: #000000;
-    
-}
-
-/* Buttons styling */
+/*------------------------Button-------------------------------- */
 .btn {
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(44,62,80,0.07);
@@ -386,6 +369,7 @@ h1{
     background-color: #218838;
     border-color: #1e7e34;
 }
+/*-------------------------------------------------------------- */
 
 /*---------------------------toolbar---------------------- */
 
@@ -405,6 +389,22 @@ h1{
     margin-bottom: 0 !important;
 }
 /*------------------------------------------------------- */
+
+/*------------------------------------------------------*/
+.light {
+    background-color: whitesmoke;
+    color: #000000;
+    
+}
+.dark {
+    background-color: #121212;
+    color: #ffffff;
+    .custom-modal {
+  background-color: #2c3e50;
+  color: #ecf0f1;
+}
+}
+
 html,
 body {
     font-size: var(--font-size, 16px) !important;

@@ -14,7 +14,7 @@ $accountId = $_SESSION['account_id'];
 $message = '';
 $message_type = '';
 
-// Fetch user data
+//Fetch user data
 $stmt = $conn->prepare("SELECT a.display_name, a.email, a.profile_picture, p.font_size, p.theme, p.note_color FROM account a LEFT JOIN preference p ON a.id = p.account_id WHERE a.id = ?");
 $stmt->bind_param("i", $accountId);
 $stmt->execute();
@@ -22,7 +22,7 @@ $result = $stmt->get_result();
 $user = $result->fetch_assoc();
 $stmt->close();
 
-// Handle profile update
+//Handle profile update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_profile') {
     $newdisplay_name = trim($_POST['display_name']);
     $newEmail = trim($_POST['email']);
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $message = 'Invalid email format.';
         $message_type = 'danger';
     } else {
-        // Check for duplicate email (excluding this user)
+        //Check for duplicate email
         $checkStmt = $conn->prepare("SELECT id FROM account WHERE email = ? AND id != ?");
         $checkStmt->bind_param("si", $newEmail, $accountId);
         $checkStmt->execute();
@@ -59,14 +59,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
         $checkStmt->close();
     }
-    // Handle password change if requested
+    //Handle password change
     $changePassword = isset($_POST['current_password']) && !empty($_POST['current_password']);
     if ($changePassword) {
         $currentPassword = $_POST['current_password'];
         $newPassword = $_POST['new_password'];
         $confirmNewPassword = $_POST['confirm_new_password'];
 
-        // Fetch current password hash
+        //Fetch current password hash
         $stmt = $conn->prepare("SELECT password_hash FROM account WHERE id = ?");
         $stmt->bind_param("i", $accountId);
         $stmt->execute();
@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $message = 'New password must be at least 6 characters.';
             $message_type = 'danger';
         } else {
-            // Update password
+            //Update password
             $newPasswordHash = password_hash($newPassword, PASSWORD_BCRYPT);
             $updateStmt = $conn->prepare("UPDATE account SET display_name = ?, email = ?, password_hash = ? WHERE id = ?");
             $updateStmt->bind_param("sssi", $newdisplay_name, $newEmail, $newPasswordHash, $accountId);
@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $updateStmt->close();
         }
     } else {
-        // Update profile without changing password
+        //Update profile without changing password
         $updateStmt = $conn->prepare("UPDATE account SET display_name = ?, email = ? WHERE id = ?");
         $updateStmt->bind_param("ssi", $newdisplay_name, $newEmail, $accountId);
         if ($updateStmt->execute()) {
@@ -115,19 +115,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $updateStmt->close();
     }
 }
-// Handle preference update
+//Handle preference update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_preferences') {
     $font_size = $_POST['font_size'] ?? 'medium';
     $theme = $_POST['theme'] ?? 'light';
     $note_color = $_POST['note_color'] ?? 'default';
 
-    // Save to preference table (assuming 1:1 account_id)
+    //Save to preference table
     $stmt = $conn->prepare("UPDATE preference SET font_size = ?, theme = ?, note_color = ? WHERE account_id = ?");
     $stmt->bind_param("sssi", $font_size, $theme, $note_color, $accountId);
     if ($stmt->execute()) {
         $message = 'Preferences updated!';
         $message_type = 'success';
-        // Update $user for immediate display if you fetch preferences into $user
+        // Update $user for immediate display
         $user['font_size'] = $font_size;
         $user['theme'] = $theme;
         $user['note_color'] = $note_color;
@@ -137,7 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
     $stmt->close();
 }
-// Handle profile picture upload
+//Handle profile picture upload
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_profile_pic') {
     if (isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] === UPLOAD_ERR_OK) {
         $fileTmp = $_FILES['profile_picture']['tmp_name'];
@@ -163,7 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 $stmt->execute();
                 $stmt->close();
 
-                // Update $user for immediate display
+                //Update $user for immediate display
                 $user['profile_picture'] = $dbFilePath;
                 $message = 'Profile picture updated!';
                 $message_type = 'success';
@@ -236,7 +236,6 @@ $conn->close();
             <div class="alert alert-<?= htmlspecialchars($message_type) ?>"><?= htmlspecialchars($message) ?></div>
         <?php endif; ?>
 
-        <!-- View Profile -->
         <div class="section-box">
             <h4>Profile</h4>
             <div style="position: relative; display: inline-block;">
@@ -254,7 +253,6 @@ $conn->close();
         <p><strong>Email:</strong> <?= htmlspecialchars($user['email']) ?></p>
         
         <div class="container mt-5" id="uniq_profile3">
-        <!-- Preference Section -->
         <div class="section-box mt-4">
             <h4>Preferences</h4>
             <form method="POST">
@@ -289,7 +287,6 @@ $conn->close();
         </div>
         </div>
         <div class="container mt-5" id="uniq_profile1">
-            <!-- Edit Profile -->
             <div class="section-box">
                 <h4 id="edit_profile">Edit Profile</h4>
                 <form method="POST">

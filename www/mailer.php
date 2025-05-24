@@ -22,18 +22,15 @@ function sendVerificationEmail($email, $token) {
         $mail->isHTML(true);
         $mail->Subject = 'VEVIFY ACCOUNT (ACTIVATE YOUR ACCOUNT!)';
 
-        // Construct the base URL, ensuring forward slashes
         $base_url = $_SERVER['REQUEST_SCHEME'] . "://" . $_SERVER['HTTP_HOST'];
         $script_dir = str_replace('\\', '/', dirname($_SERVER['PHP_SELF']));
-        // Ensure no trailing slash and clean path
+
         $script_dir = rtrim($script_dir, '/');
         $base_url .= $script_dir;
 
-        // Construct the activation link
         $relative_link = "/verify.php?email=" . urlencode($email) . "&token=" . urlencode($token);
         $full_url = $base_url . $relative_link;
 
-        // Set email body
         $mail->Body = "
         <div>
         <h2>Welcome to Support Agency!</h2>
@@ -77,7 +74,6 @@ function sendOtpEmail($email, $name, $otp) {
         $mail->setFrom('duykhang2005htp@gmail.com', 'Support Agency Team');
         $mail->addAddress($email, 'Receiver');
 
-        // Content
         $mail->isHTML(true);
         $mail->Subject = 'Your OTP Verification Code';
         $mail->Body    = "<p>Hello <b>$name</b>,<br>Your OTP code is: <b>$otp</b></p>";

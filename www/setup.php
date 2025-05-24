@@ -22,16 +22,14 @@ if (isset($_SESSION['account_id'])) {
     $result = $stmt->get_result();
     if ($user = $result->fetch_assoc()) {
         $response['auth']['isLoggedIn'] = true;
-        $response['auth']['isVerified'] = (bool)$user['is_verified'];
+        $response['auth']['isVerified'] = (bool) $user['is_verified'];
         $response['auth']['account'] = $user;
 
-        // Fetch preferences from the preference table
         $prefStmt = $conn->prepare("SELECT font_size, theme, note_color FROM preference WHERE account_id = ?");
         $prefStmt->bind_param('i', $_SESSION['account_id']);
         $prefStmt->execute();
         $prefResult = $prefStmt->get_result();
         if ($pref = $prefResult->fetch_assoc()) {
-            // Map theme to your frontend class if needed
             $response['preferences'] = [
                 'font_size' => $pref['font_size'] ?? 'medium',
                 'theme' => ($pref['theme'] === 'dark' ? 'dark' : 'light'),
@@ -39,7 +37,6 @@ if (isset($_SESSION['account_id'])) {
             ];
         }
     } else {
-        // Account deleted, destroy session
         session_unset();
         session_destroy();
     }

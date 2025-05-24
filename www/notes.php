@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
     $password = $data['password'] ?? '';
     $stmt = executeQuery($conn, "SELECT lock_password_hash FROM note WHERE id = ? AND account_id = ?", [$note_id, $_SESSION['account_id']]);
     $row = $stmt->get_result()->fetch_assoc();
-    
+
     if ($row && password_verify($password, $row['lock_password_hash'])) {
         echo json_encode(['success' => true]);
     } else {
@@ -21,33 +21,35 @@ try {
     switch ($_SERVER['REQUEST_METHOD']) {
         case 'GET':
             if (isset($_GET['id'])) {
-                // Fetch a single note by ID
+                //Fetch a single note by ID
                 $note_id = $_GET['id'];
                 $stmt = executeQuery($conn, "SELECT * FROM note WHERE id = ?", [$note_id]);
                 $note = $stmt->get_result()->fetch_assoc();
                 if ($note) {
-                    // Attach label IDs to the note
-                    $labelStmt = executeQuery($conn,
+                    //Attach label IDs to the note
+                    $labelStmt = executeQuery(
+                        $conn,
                         "SELECT label_id FROM note_label WHERE note_id = ? AND user_id = ?",
                         [$note_id, $_SESSION['account_id']]
                     );
                     $labels = [];
                     $result = $labelStmt->get_result();
                     while ($row = $result->fetch_assoc()) {
-                        $labels[] = (int)$row['label_id'];
+                        $labels[] = (int) $row['label_id'];
                     }
                     $note['labels'] = $labels;
                     $labelStmt->close();
 
-                    unset($note['lock_password_hash']); // Don't send password hash
+                    unset($note['lock_password_hash']);
                     echo json_encode($note);
                 } else {
                     echo json_encode(['error' => 'Note not found']);
                 }
                 exit;
             } else {
-                // Fetch all notes for current user (your existing code)
-                $stmt = executeQuery($conn,
+                //Fetch all notes for current user
+                $stmt = executeQuery(
+                    $conn,
                     "SELECT n.*
                      FROM note n
                      WHERE n.account_id = ?
@@ -56,17 +58,18 @@ try {
                 );
                 $notes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-                // Attach label IDs to each note
+                //Attach label IDs to each note
                 foreach ($notes as &$note) {
                     $noteId = $note['id'];
-                    $labelStmt = executeQuery($conn,
+                    $labelStmt = executeQuery(
+                        $conn,
                         "SELECT label_id FROM note_label WHERE note_id = ? AND user_id = ?",
                         [$noteId, $_SESSION['account_id']]
                     );
                     $labels = [];
                     $result = $labelStmt->get_result();
                     while ($row = $result->fetch_assoc()) {
-                        $labels[] = (int)$row['label_id'];
+                        $labels[] = (int) $row['label_id'];
                     }
                     $note['labels'] = $labels;
                     $labelStmt->close();
@@ -77,7 +80,7 @@ try {
             }
             break;
 
-        case 'POST': // Create or update a note
+        case 'POST': //Create or update a note
         case 'PUT':
             $data = json_decode(file_get_contents('php://input'), true);
 
@@ -85,14 +88,14 @@ try {
             $title = $data['title'] ?? '';
             $content = $data['content'] ?? '';
             $labels = $data['labels'] ?? [];
-            $is_pinned = isset($data['is_pinned']) ? (int)$data['is_pinned'] : 0;
+            $is_pinned = isset($data['is_pinned']) ? (int) $data['is_pinned'] : 0;
 
-            // --- Lock/Password logic ---
-            $is_locked = isset($data['is_locked']) ? (int)$data['is_locked'] : null;
+            //Lock/Password logic
+            $is_locked = isset($data['is_locked']) ? (int) $data['is_locked'] : null;
             $lock_password = $data['lock_password'] ?? null;
             $action = $data['action'] ?? null;
 
-            // Change password action
+            //Change password action
             if ($action === 'change_password') {
                 $old_password = $data['old_password'] ?? '';
                 $new_password = $data['new_password'] ?? '';
@@ -108,9 +111,9 @@ try {
                 exit;
             }
 
-            // Enable or disable lock
+            //Enable or disable lock
             if (is_numeric($note_id) && $note_id > 0) {
-                // Update existing note
+                //Update existing note
                 $updateFields = "title = ?, content = ?, is_pinned = ?, date_modified = NOW()";
                 $params = [$title, $content, $is_pinned];
 
@@ -121,7 +124,7 @@ try {
                         $updateFields .= ", lock_password_hash = ?";
                         $params[] = password_hash($lock_password, PASSWORD_DEFAULT);
                     } elseif (!$is_locked && $lock_password) {
-                        // Verify password before disabling
+                        //Verify password before disabling
                         $stmt = executeQuery($conn, "SELECT lock_password_hash FROM note WHERE id = ? AND account_id = ?", [$note_id, $_SESSION['account_id']]);
                         $row = $stmt->get_result()->fetch_assoc();
                         if (!$row || !password_verify($lock_password, $row['lock_password_hash'])) {
@@ -134,13 +137,15 @@ try {
 
                 $params[] = $note_id;
 
-                $stmt = executeQuery($conn,
+                $stmt = executeQuery(
+                    $conn,
                     "UPDATE note SET $updateFields WHERE id = ?",
                     $params
                 );
             } else {
-                // Create new note
-                $stmt = executeQuery($conn,
+                //Create new note
+                $stmt = executeQuery(
+                    $conn,
                     "INSERT INTO note (account_id, title, content, is_pinned, date_modified)
                      VALUES (?, ?, ?, ?, NOW())",
                     [$_SESSION['account_id'], $title, $content, $is_pinned]
@@ -149,29 +154,32 @@ try {
             }
 
             if ($note_id !== null) {
-                // Clear existing labels for this note and user
-                executeQuery($conn,
+                //Clear existing labels for this note and user
+                executeQuery(
+                    $conn,
                     "DELETE FROM note_label WHERE note_id = ? AND user_id = ?",
                     [$note_id, $_SESSION['account_id']]
                 );
 
-                // Insert new label relations
+                //Insert new label relations
                 foreach ($labels as $label_id) {
-                    // Make sure label_id is int and > 0
-                    $label_id = (int)$label_id;
-                    if ($label_id <= 0) continue;
+                    //Make sure label_id is int and > 0
+                    $label_id = (int) $label_id;
+                    if ($label_id <= 0)
+                        continue;
 
-                    // Optional: Validate label belongs to user
-                    $labelCheck = executeQuery($conn,
+                    //Validate label belongs to user
+                    $labelCheck = executeQuery(
+                        $conn,
                         "SELECT id FROM label WHERE id = ? AND account_id = ?",
                         [$label_id, $_SESSION['account_id']]
                     );
                     if ($labelCheck->get_result()->num_rows === 0) {
-                        // Label doesn't belong to user, skip
                         continue;
                     }
 
-                    executeQuery($conn,
+                    executeQuery(
+                        $conn,
                         "INSERT INTO note_label (note_id, label_id, user_id) VALUES (?, ?, ?)",
                         [$note_id, $label_id, $_SESSION['account_id']]
                     );
@@ -183,15 +191,16 @@ try {
             }
             break;
 
-        case 'DELETE': // Delete note
+        case 'DELETE':
             $note_id = $_GET['id'] ?? 0;
-            $note_id = (int)$note_id;
+            $note_id = (int) $note_id;
             if ($note_id <= 0) {
                 echo json_encode(['success' => false, 'message' => 'Invalid note ID']);
                 exit;
             }
 
-            executeQuery($conn,
+            executeQuery(
+                $conn,
                 "DELETE FROM note WHERE id = ? AND account_id = ?",
                 [$note_id, $_SESSION['account_id']]
             );
