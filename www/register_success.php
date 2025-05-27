@@ -13,8 +13,8 @@
         <div class="alert alert-success text-center">
             <h4>Registration Completed!</h4>
             <p>Your account has been created successfully.</p>
-            <p>You will be redirected to the login page in <span id="countdown">5</span> seconds.</p>
-            <a href="login.php" class="btn btn-primary mt-3">Go to Login Now</a>
+            <p>Redirecting to the main page...<span id="countdown"></span></p>
+            <a href="login.php" class="btn btn-primary mt-3">Go to main page now</a>
         </div>
     </div>
     <script src="/main.js"></script>
