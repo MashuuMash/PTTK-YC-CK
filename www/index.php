@@ -19,8 +19,8 @@
 </head>
 <body>
     <h1>Video Library</h1>
+    <a href="logout.php">logout</a>
     <div id="videoContainer">Loading videos...</div>
-
     <script>
     fetch('get_videos.php')
         .then(response => response.json())

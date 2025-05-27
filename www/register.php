@@ -1,6 +1,5 @@
 <?php
-require_once 'db.php';
-require_once 'mailer.php';
+require_once 'admin/db.php';
 
 session_start();
 
@@ -9,53 +8,44 @@ $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email']);
-    $display_name = trim($_POST['display_name']);
+    $name = trim($_POST['display_name']);
     $password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
 
-    if (empty($email) || empty($display_name) || empty($password)) {
+    if (empty($email) || empty($name) || empty($password)) {
         $error = "All fields are required";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = "Invalid email format";
     } elseif ($password !== $confirm_password) {
         $error = "Passwords don't match";
     } else {
-        $stmt = executeQuery($conn, "SELECT id FROM account WHERE email = ?", [$email]);
-        if ($stmt->get_result()->num_rows > 0) {
+        // Check if email already exists
+        $stmt = $conn->prepare("SELECT userId FROM User WHERE email = ?");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $stmt->store_result();
+        if ($stmt->num_rows > 0) {
             $error = "Email already registered";
         } else {
             $password_hash = password_hash($password, PASSWORD_BCRYPT);
-            $verification_token = bin2hex(random_bytes(16));
 
-            $stmt = executeQuery(
-                $conn,
-                "INSERT INTO account (email, display_name, password_hash, verification_token) VALUES (?, ?, ?, ?)",
-                [$email, $display_name, $password_hash, $verification_token]
+            // Set is_verified to TRUE since no email verification
+            $stmt = $conn->prepare(
+                "INSERT INTO User (email, name, password_hash, is_verified) VALUES (?, ?, ?, TRUE)"
             );
+            $stmt->bind_param("sss", $email, $name, $password_hash);
+            if ($stmt->execute()) {
+                $user_id = $stmt->insert_id;
 
-            if ($stmt->affected_rows > 0) {
-                $account_id = $stmt->insert_id;
-
-                executeQuery(
-                    $conn,
-                    "INSERT INTO preference (account_id) VALUES (?)",
-                    [$account_id]
-                );
-
-                sendVerificationEmail($email, $verification_token);
-
-                $_SESSION['account_id'] = $account_id;
+                $_SESSION['user_id'] = $user_id;
                 $_SESSION['email'] = $email;
-                $_SESSION['display_name'] = $display_name;
-                $_SESSION['is_verified'] = false;
-                $_SESSION['preferences'] = [
-                    'font_size' => 'medium',
-                    'theme' => 'light',
-                    'note_color' => 'default'
-                ];
+                $_SESSION['display_name'] = $name;
+                $_SESSION['is_verified'] = true;
 
-                header("Location: index.php");
+                header("Location: register_success.php");
                 exit;
+            } else {
+                $error = "Registration failed. Please try again.";
             }
         }
         $stmt->close();
@@ -108,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <button type="submit" class="btn btn-primary btn-block">Register</button>
             </form>
             <div class="text-center mt-3">
-                Already have an account? <a href="/login.php">Login here</a>
+                Already have an account? <a href="login.php">Login here</a>
             </div>
         <?php endif; ?>
     </div>

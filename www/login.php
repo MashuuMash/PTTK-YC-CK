@@ -104,8 +104,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </form>
 
             <div class="mt-3 text-center">
-                <a href="/forgot_password.php">Forgot password?</a> |
-                <a href="/register.php">Create account</a>
+                <a href="forgot_password.php">Forgot password?</a> |
+                <a href="register.php">Create account</a>
             </div>
         </div>
     </div>
