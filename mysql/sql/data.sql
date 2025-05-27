@@ -1,114 +1,119 @@
-create database pttkyc
-go
-use pttkyc
-go
+CREATE DATABASE IF NOT EXISTS pttkyc DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE pttkyc;
 
--- Table for User entity
-CREATE TABLE [User] (
-  userId VARCHAR(255) PRIMARY KEY,
-  name VARCHAR(255),
-  email VARCHAR(255) UNIQUE,
-  password VARCHAR(255),
+-- =======================
+-- User and Role Tables
+-- =======================
+
+CREATE TABLE User (
+  userId INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
   is_verified BOOLEAN DEFAULT FALSE,
   verification_token VARCHAR(64),
   reset_token VARCHAR(64),
   reset_token_expires DATETIME,
-  profile_picture VARCHAR(255) DEFAULT,
-  role VARCHAR(50)  -- Role column to distinguish between different roles
+  profile_picture VARCHAR(255) DEFAULT 'www/images/default_pic.png',
+  role VARCHAR(50) DEFAULT 'User'
 );
 
--- Table for Moderator (inherits User)
+-- Inheritance-like role tables
 CREATE TABLE Moderator (
-  userId VARCHAR(255) PRIMARY KEY,
-  FOREIGN KEY (userId) REFERENCES [User](userId)
+  userId INT PRIMARY KEY,
+  FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
 );
 
--- Table for WebOwner (inherits Moderator)
 CREATE TABLE WebOwner (
-  userId VARCHAR(255) PRIMARY KEY,
-  FOREIGN KEY (userId) REFERENCES Moderator(userId)
+  userId INT PRIMARY KEY,
+  FOREIGN KEY (userId) REFERENCES Moderator(userId) ON DELETE CASCADE
 );
 
--- Table for WorkspaceManager (inherits User)
 CREATE TABLE WorkspaceManager (
-  userId VARCHAR(255) PRIMARY KEY,
-  FOREIGN KEY (userId) REFERENCES [User](userId)
+  userId INT PRIMARY KEY,
+  FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
 );
 
--- Table for CloudProvider
+-- =======================
+-- Core Data Tables
+-- =======================
+
 CREATE TABLE CloudProvider (
-  providerId VARCHAR(255) PRIMARY KEY,
-  providerName VARCHAR(255)
+  providerId INT AUTO_INCREMENT PRIMARY KEY,
+  providerName VARCHAR(255) NOT NULL
 );
 
--- Table for Video
 CREATE TABLE Video (
-  videoId VARCHAR(255) PRIMARY KEY,
-  title VARCHAR(255),
+  videoId INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
   description TEXT,
-  ownerId VARCHAR(255),
-  FOREIGN KEY (ownerId) REFERENCES [User](userId)
+  ownerId INT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (ownerId) REFERENCES User(userId) ON DELETE CASCADE
 );
 
--- Table for Feedback
 CREATE TABLE Feedback (
-  feedbackId VARCHAR(255) PRIMARY KEY,
-  content TEXT,
-  timestampInVideo INT, -- Time in video where the comment applies
-  authorId VARCHAR(255),
-  videoId VARCHAR(255),
-  parentFeedbackId VARCHAR(255) NULL,
-  FOREIGN KEY (authorId) REFERENCES [User](userId),
-  FOREIGN KEY (videoId) REFERENCES Video(videoId),
-  FOREIGN KEY (parentFeedbackId) REFERENCES Feedback(feedbackId)
+  feedbackId INT AUTO_INCREMENT PRIMARY KEY,
+  content TEXT NOT NULL,
+  timestampInVideo INT NOT NULL,
+  authorId INT NOT NULL,
+  videoId INT NOT NULL,
+  parentFeedbackId INT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (authorId) REFERENCES User(userId) ON DELETE CASCADE,
+  FOREIGN KEY (videoId) REFERENCES Video(videoId) ON DELETE CASCADE,
+  FOREIGN KEY (parentFeedbackId) REFERENCES Feedback(feedbackId) ON DELETE CASCADE
 );
 
 CREATE TABLE ReportedFeedback (
-  reportId VARCHAR(255) PRIMARY KEY,
-  feedbackId VARCHAR(255),
-  reporterId VARCHAR(255),
-  reason TEXT,
-  reportTime DATETIME DEFAULT GETDATE(),
-  status VARCHAR(50) DEFAULT 'pending', -- pending, reviewed, rejected, etc.
-  
-  FOREIGN KEY (feedbackId) REFERENCES Feedback(feedbackId),
-  FOREIGN KEY (reporterId) REFERENCES [User](userId)
+  reportId INT AUTO_INCREMENT PRIMARY KEY,
+  feedbackId INT NOT NULL,
+  reporterId INT NOT NULL,
+  reason TEXT NOT NULL,
+  reportTime DATETIME DEFAULT CURRENT_TIMESTAMP,
+  status VARCHAR(50) DEFAULT 'pending',
+  FOREIGN KEY (feedbackId) REFERENCES Feedback(feedbackId) ON DELETE CASCADE,
+  FOREIGN KEY (reporterId) REFERENCES User(userId) ON DELETE CASCADE
 );
 
+-- =======================
+-- Groups & Resources
+-- =======================
 
--- Table for Survey
-CREATE TABLE Survey (
-  surveyId VARCHAR(255) PRIMARY KEY,
-  title VARCHAR(255),
-  createdById VARCHAR(255),
-  FOREIGN KEY (createdById) REFERENCES WebOwner(userId)
+CREATE TABLE `Group` (
+  groupId INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  createdById INT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (createdById) REFERENCES WorkspaceManager(userId) ON DELETE CASCADE
 );
 
--- Table for Group
-CREATE TABLE [Group] (
-  groupId VARCHAR(255) PRIMARY KEY,
-  name VARCHAR(255),
-  createdById VARCHAR(255),
-  FOREIGN KEY (createdById) REFERENCES WorkspaceManager(userId)
-);
-
--- Table for GroupMember
 CREATE TABLE GroupMember (
-  groupId VARCHAR(255),
-  userId VARCHAR(255),
-  permission VARCHAR(255),
+  groupId INT NOT NULL,
+  userId INT NOT NULL,
+  permission VARCHAR(50) DEFAULT 'read',
   PRIMARY KEY (groupId, userId),
-  FOREIGN KEY (groupId) REFERENCES [Group](groupId),
-  FOREIGN KEY (userId) REFERENCES [User](userId)
+  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE CASCADE,
+  FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
 );
 
--- Table for GroupResource
 CREATE TABLE GroupResource (
-  resourceId VARCHAR(255) PRIMARY KEY,
-  name VARCHAR(255),
-  type VARCHAR(255),
-  uploadedById VARCHAR(255),
-  groupId VARCHAR(255),
-  FOREIGN KEY (uploadedById) REFERENCES [User](userId),
-  FOREIGN KEY (groupId) REFERENCES [Group](groupId)
+  resourceId INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  type VARCHAR(50) NOT NULL,
+  uploadedById INT NOT NULL,
+  groupId INT NOT NULL,
+  uploaded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (uploadedById) REFERENCES User(userId) ON DELETE CASCADE,
+  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE CASCADE
 );
+
+-- =======================
+-- Sample Data (for test)
+-- =======================
+
+INSERT INTO User (email, name, password_hash, is_verified, profile_picture)
+VALUES
+('alice@example.com', 'Alice', '$2y$12$9a2Jf.FsCkL9/.MW7u47tubz9xo46uHMShNuTTYFyQzwJC4x0LDvG', TRUE, 'www/images/default_pic.png'),
+('bob@example.com', 'Bob', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', TRUE, 'www/images/default_pic.png');
