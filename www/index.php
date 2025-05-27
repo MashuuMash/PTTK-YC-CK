@@ -33,7 +33,7 @@
                 div.className = 'video-card';
 
                 div.innerHTML = `
-                    <h2><a href="video.php?id=${encodeURIComponent(video.videoId)}" class="video-link">${escapeHTML(video.title)}</a></h2>
+                    <h2><<a href="video.php?videoId=${encodeURIComponent(video.videoId)}" class="video-link">${escapeHTML(video.title)}</a></h2>
                     <video width="600" controls>
                         <source src="${escapeHTML(video.video_link)}" type="video/mp4">
                         Your browser does not support the video tag.

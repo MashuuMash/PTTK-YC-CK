@@ -48,7 +48,7 @@ CREATE TABLE Video (
   title VARCHAR(255) NOT NULL,
   description TEXT,
   ownerId INT NOT NULL,
-  video_link VARCHAR(255) DEFAULT 'www/videos/default_video.mp4'
+  video_link VARCHAR(255) DEFAULT 'www/videos/default_video.mp4',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (ownerId) REFERENCES User(userId) ON DELETE CASCADE
@@ -118,3 +118,10 @@ INSERT INTO User (email, name, password_hash, is_verified, profile_picture)
 VALUES
 ('alice@example.com', 'Alice', '$2y$12$9a2Jf.FsCkL9/.MW7u47tubz9xo46uHMShNuTTYFyQzwJC4x0LDvG', TRUE, 'www/images/default_pic.png'),
 ('bob@example.com', 'Bob', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', TRUE, 'www/images/default_pic.png');
+
+
+INSERT INTO Video (title, description, ownerId, video_link)
+VALUES 
+  ('First Video', 'This is the first test video.', 1, 'videos/vid1.mp4'),
+  ('Second Video', 'Second video description.', 1, 'videos/vid2.mp4'),
+  ('Third Video', 'Third video in the list.', 1, 'videos/vid3.mp4');

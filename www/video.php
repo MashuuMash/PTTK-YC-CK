@@ -2,14 +2,16 @@
 session_start();
 require_once 'admin/db.php';
 
-$videoId = isset($_GET['videoId']) ? (int)$_GET['videoId'] : 0;
-if (!$videoId) die("Video not found.");
+$videoId = isset($_GET['videoId']) ? (int) $_GET['videoId'] : 0;
+if (!$videoId)
+    die("Video not found.");
 
 // Get video info
 $sql = "SELECT * FROM Video WHERE videoId = $videoId";
 $result = mysqli_query($conn, $sql);
 $video = mysqli_fetch_assoc($result);
-if (!$video) die("Video not found.");
+if (!$video)
+    die("Video not found.");
 
 // Get feedback for this video ordered by timestamp
 $sql = "SELECT f.*, u.name FROM Feedback f JOIN User u ON f.authorId = u.userId WHERE f.videoId = $videoId ORDER BY timestampInVideo";
@@ -22,76 +24,163 @@ while ($row = mysqli_fetch_assoc($feedbacksResult)) {
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<title><?= htmlspecialchars($video['title']) ?></title>
-<style>
-  #comments { max-width: 600px; margin-top: 20px; }
-  .comment { border-bottom: 1px solid #ccc; padding: 8px 0; display: none; }
-  .comment.visible { display: block; }
-</style>
+    <meta charset="UTF-8" />
+    <title><?= htmlspecialchars($video['title']) ?></title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        #comments {
+            max-width: 600px;
+            margin-top: 20px;
+        }
+
+        .comment {
+            border-bottom: 1px solid #ccc;
+            padding: 8px 0;
+            display: none;
+        }
+
+        .comment.visible {
+            display: block;
+        }
+
+        #feedbackTimeline {
+            position: relative;
+            width: 600px;
+            height: 20px;
+            background: #eee;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+
+        .feedback-marker {
+            position: absolute;
+            top: 0;
+            width: 6px;
+            height: 100%;
+            background: red;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+
+        #feedbackPopup {
+            position: absolute;
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: none;
+            white-space: nowrap;
+            z-index: 10;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+    </style>
 </head>
+
 <body>
 
-<h2><?= htmlspecialchars($video['title']) ?></h2>
-<video id="videoPlayer" width="600" controls>
-    <source src="<?= htmlspecialchars($video['video_link']) ?>" type="video/mp4" />
-    Your browser does not support the video tag.
-</video>
-<p><?= nl2br(htmlspecialchars($video['description'])) ?></p>
+    <h2><?= htmlspecialchars($video['title']) ?></h2>
+    <video id="videoPlayer" width="600" controls>
+        <source src="<?= htmlspecialchars($video['video_link']) ?>" type="video/mp4" />
+        Your browser does not support the video tag.
+    </video>
 
-<h3>Feedback (comments will appear as video plays)</h3>
-<div id="comments">
-  <?php foreach ($feedbacks as $fb): ?>
-    <div class="comment" data-timestamp="<?= (int)$fb['timestampInVideo'] ?>">
-      <strong><?= htmlspecialchars($fb['name']) ?> (<?= (int)$fb['timestampInVideo'] ?>s):</strong>
-      <p><?= htmlspecialchars($fb['content']) ?></p>
+    <!-- Custom Timeline Markers -->
+    <div id="feedbackTimeline">
+        <?php foreach ($feedbacks as $fb): ?>
+            <div class="feedback-marker" data-timestamp="<?= (int) $fb['timestampInVideo'] ?>"
+                data-content="<?= htmlspecialchars($fb['name']) ?>: <?= htmlspecialchars($fb['content']) ?>">
+            </div>
+        <?php endforeach; ?>
     </div>
-  <?php endforeach; ?>
-</div>
+    <div id="feedbackPopup"></div>
 
-<?php if (isset($_SESSION['user_id'])): ?>
-  <h3>Post Feedback</h3>
-  <form method="POST" action="post_feedback.php" id="feedbackForm">
-    <input type="hidden" name="videoId" value="<?= $videoId ?>">
-    <input type="number" id="timestampInput" name="timestamp" placeholder="Time (seconds)" required min="0" />
-    <br>
-    <textarea name="content" placeholder="Write your feedback..." required rows="3" cols="50"></textarea><br>
-    <button type="submit">Post Feedback</button>
-  </form>
-  <script>
-    // Auto-fill timestamp input with current video time on focus
-    const video = document.getElementById('videoPlayer');
-    const timestampInput = document.getElementById('timestampInput');
+    <p><?= nl2br(htmlspecialchars($video['description'])) ?></p>
 
-    timestampInput.addEventListener('focus', () => {
-      timestampInput.value = Math.floor(video.currentTime);
-    });
-  </script>
-<?php else: ?>
-  <p><a href="login.php">Log in to post feedback</a></p>
-<?php endif; ?>
+    <h3>Feedback (comments will appear as video plays)</h3>
+    <div id="comments">
+        <?php foreach ($feedbacks as $fb): ?>
+            <div class="comment" data-timestamp="<?= (int) $fb['timestampInVideo'] ?>">
+                <strong><?= htmlspecialchars($fb['name']) ?> (<?= (int) $fb['timestampInVideo'] ?>s):</strong>
+                <p><?= htmlspecialchars($fb['content']) ?></p>
+            </div>
+        <?php endforeach; ?>
+    </div>
 
-<script>
-  const videoPlayer = document.getElementById('videoPlayer');
-  const comments = document.querySelectorAll('#comments .comment');
-  
-  // Keep track of last shown comment timestamp to avoid toggling repeatedly
-  let lastShownTimestamp = -1;
+    <?php if (isset($_SESSION['user_id'])): ?>
+        <h3>Post Feedback</h3>
+        <form method="POST" action="post_feedback.php" id="feedbackForm">
+            <input type="hidden" name="videoId" value="<?= $videoId ?>">
+            <input type="number" id="timestampInput" name="timestamp" placeholder="Time (seconds)" required min="0" />
+            <br>
+            <textarea name="content" placeholder="Write your feedback..." required rows="3" cols="50"></textarea><br>
+            <button type="submit">Post Feedback</button>
+        </form>
+    <?php else: ?>
+        <p><a href="login.php">Log in to post feedback</a></p>
+    <?php endif; ?>
 
-  videoPlayer.addEventListener('timeupdate', () => {
-    const currentTime = Math.floor(videoPlayer.currentTime);
+    <script>
+        const video = document.getElementById('videoPlayer');
+        const comments = document.querySelectorAll('#comments .comment');
+        const markers = document.querySelectorAll('.feedback-marker');
+        const popup = document.getElementById('feedbackPopup');
 
-    comments.forEach(comment => {
-      const ts = parseInt(comment.getAttribute('data-timestamp'), 10);
-      if (ts === currentTime) {
-        comment.classList.add('visible');
-      } else {
-        comment.classList.remove('visible');
-      }
-    });
-  });
-</script>
+        // Update timestamp input with current time when clicked
+        const timestampInput = document.getElementById('timestampInput');
+        if (timestampInput) {
+            timestampInput.addEventListener('focus', () => {
+                timestampInput.value = Math.floor(video.currentTime);
+            });
+        }
+
+        // Show/hide comments in sync with video time
+        video.addEventListener('timeupdate', () => {
+            const currentTime = Math.floor(video.currentTime);
+            const visibilityDuration = 2; // seconds
+            comments.forEach(comment => {
+                const ts = parseInt(comment.getAttribute('data-timestamp'), 10);
+                const isVisible = currentTime >= ts && currentTime < ts + visibilityDuration;
+                comment.classList.toggle('visible', isVisible);
+            });
+
+        });
+
+        // Place markers on the timeline proportionally after metadata is loaded
+        video.addEventListener('loadedmetadata', () => {
+            const duration = video.duration;
+            markers.forEach(marker => {
+                const ts = parseInt(marker.dataset.timestamp, 10);
+                const percent = (ts / duration) * 100;
+                marker.style.left = percent + '%';
+            });
+        });
+
+        // Click marker to jump to time
+        markers.forEach(marker => {
+            marker.addEventListener('click', () => {
+                video.currentTime = parseInt(marker.dataset.timestamp, 10);
+                video.play();
+            });
+
+            // Show popup on hover
+            marker.addEventListener('mouseenter', e => {
+                popup.innerText = marker.dataset.content;
+                popup.style.left = e.pageX + 'px';
+                popup.style.top = (e.pageY - 40) + 'px';
+                popup.style.display = 'block';
+            });
+
+            marker.addEventListener('mouseleave', () => {
+                popup.style.display = 'none';
+            });
+        });
+    </script>
 
 </body>
+
 </html>
