@@ -125,3 +125,9 @@ VALUES
   ('First Video', 'This is the first test video.', 1, 'videos/vid1.mp4'),
   ('Second Video', 'Second video description.', 1, 'videos/vid2.mp4'),
   ('Third Video', 'Third video in the list.', 1, 'videos/vid3.mp4');
+
+
+INSERT INTO Feedback (content, timestampInVideo, authorId, videoId)
+VALUES ('Great intro!', 3, 1, 1),
+('The explanation is very clear here.', 10, 2, 1),
+('Nice ending transition!', 17, 2, 1);
