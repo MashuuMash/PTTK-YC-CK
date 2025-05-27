@@ -15,10 +15,23 @@ $parentId = isset($_POST['parentFeedbackId']) ? (int)$_POST['parentFeedbackId'] 
 
 $sql = "INSERT INTO Feedback (videoId, authorId, timestampInVideo, content, parentFeedbackId) 
         VALUES ($videoId, $authorId, $timestamp, '$content', " . ($parentId ?: 'NULL') . ")";
+$parentFeedbackId = isset($_POST['parentFeedbackId']) ? (int)$_POST['parentFeedbackId'] : null;
+
+if ($parentFeedbackId) {
+    // Get parent feedback timestamp
+    $stmt = $conn->prepare("SELECT timestampInVideo FROM Feedback WHERE feedbackId = ?");
+    $stmt->bind_param("i", $parentFeedbackId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $parent = $result->fetch_assoc();
+    $timestamp = $parent ? (int)$parent['timestampInVideo'] : 0;
+} else {
+    $timestamp = isset($_POST['timestamp']) ? (int)$_POST['timestamp'] : 0;
+}
 
 
 if (mysqli_query($conn, $sql)) {
-    header("Location: video.php?id=$videoId");
+    header("Location: video.php?videoId=$videoId");
     exit;
 } else {
     echo "Error: " . mysqli_error($conn);

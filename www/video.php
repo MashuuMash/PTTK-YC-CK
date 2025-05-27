@@ -2,7 +2,6 @@
 session_start();
 require_once 'admin/db.php';
 
-
 $videoId = isset($_GET['videoId']) ? (int) $_GET['videoId'] : 0;
 if (!$videoId)
     die("Video not found.");
@@ -14,7 +13,7 @@ $video = mysqli_fetch_assoc($result);
 if (!$video)
     die("Video not found.");
 
-// Get feedback for this video ordered by timestamp
+// Get feedback
 $sql = "SELECT f.*, u.name FROM Feedback f JOIN User u ON f.authorId = u.userId WHERE f.videoId = $videoId ORDER BY timestampInVideo";
 $feedbacksResult = mysqli_query($conn, $sql);
 $feedbacks = [];
@@ -22,28 +21,42 @@ while ($row = mysqli_fetch_assoc($feedbacksResult)) {
     $feedbacks[] = $row;
 }
 
-// Step 1: Group feedback by parent
+// Group feedback by parent
 $feedbackTree = [];
 foreach ($feedbacks as $fb) {
     $parent = $fb['parentFeedbackId'] ?? 0;
     $feedbackTree[$parent][] = $fb;
 }
 
-// Step 2: Recursive render function
 function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
 {
     if (!isset($feedbackTree[$parent]))
         return;
-
     foreach ($feedbackTree[$parent] as $fb) {
-        echo '<div class="comment" data-timestamp="' . (int) $fb['timestampInVideo'] . '">';
+        echo '<div class="card mb-2 comment" data-timestamp="' . (int) $fb['timestampInVideo'] . '">';
+        echo '<div class="card-body p-2">';
         echo '<strong>' . htmlspecialchars($fb['name']) . ' (' . (int) $fb['timestampInVideo'] . 's):</strong>';
-        echo '<p>' . htmlspecialchars($fb['content']) . '</p>';
-        echo '<button class="reply-btn" data-parent="' . $fb['feedbackId'] . '">Reply</button>';
-        echo '<div class="replies" style="margin-left: 20px;">';
-        renderFeedback($feedbacks, $feedbackTree, $fb['feedbackId']); // recursive call
+        echo '<p class="mb-1">' . htmlspecialchars($fb['content']) . '</p>';
+        // Show Edit/Delete if owner
+        if (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $fb['authorId']) {
+            echo '<div class="mb-2">';
+            echo '<button type="button" class="btn btn-sm btn-outline-secondary me-1 edit-btn"
+                    data-id="' . $fb['feedbackId'] . '"
+                    data-content="' . htmlspecialchars($fb['content'], ENT_QUOTES) . '"
+                    data-timestamp="' . (int)$fb['timestampInVideo'] . '">
+                    Edit
+                  </button>';
+            echo '<form method="POST" action="delete_feedback.php" style="display:inline;" onsubmit="return confirm(\'Delete this comment?\');">';
+            echo '<input type="hidden" name="id" value="' . $fb['feedbackId'] . '">';
+            echo '<button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>';
+            echo '</form>';
+            echo '</div>';
+        }
+        echo '<button class="btn btn-sm btn-outline-primary reply-btn" data-parent="' . $fb['feedbackId'] . '">Reply</button>';
+        echo '<div class="replies ms-3 mt-2">';
+        renderFeedback($feedbacks, $feedbackTree, $fb['feedbackId']);
         echo '</div>';
-        echo '</div>';
+        echo '</div></div>';
     }
 }
 ?>
@@ -54,19 +67,9 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
 <head>
     <meta charset="UTF-8" />
     <title><?= htmlspecialchars($video['title']) ?></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-        }
-
-        #comments {
-            max-width: 600px;
-            margin-top: 20px;
-        }
-
         .comment {
-            border-bottom: 1px solid #ccc;
-            padding: 8px 0;
             display: none;
         }
 
@@ -76,10 +79,9 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
 
         #feedbackTimeline {
             position: relative;
-            width: 600px;
+            width: 100%;
             height: 20px;
             background: #eee;
-            margin-top: 10px;
             border-radius: 4px;
         }
 
@@ -104,123 +106,211 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
             z-index: 10;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
         }
+
+        html,
+        body {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            /* Prevent scroll */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container-fluid {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .row {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .col-md-6 {
+            overflow: hidden;
+        }
+
+
+        #comments {
+            height: calc(100vh - 350px);
+            /* Adjust: navbar height + form + other paddings */
+            overflow-y: auto;
+        }
+
+        #feedbackSection {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 100px);
+        }
+
+
+        #feedbackForm {
+            position: sticky;
+            bottom: 0;
+            background-color: white;
+            padding-bottom: 10px;
+            z-index: 1;
+        }
     </style>
 </head>
 
 <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+        <a class="navbar-brand" href="index.php">Video Feedback</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <?php if (isset($_SESSION['user_id'])): ?>
+                    <li class="nav-item"><a class="nav-link" href="#">Welcome</a></li>
+                    <li class="nav-item"><a class="nav-link" href="logout.php">Logout</a></li>
+                <?php else: ?>
+                    <li class="nav-item"><a class="nav-link" href="login.php">Login</a></li>
+                <?php endif; ?>
+            </ul>
+        </div>
+    </nav>
 
-    <h2><?= htmlspecialchars($video['title']) ?></h2>
-    <video id="videoPlayer" width="600" controls>
-        <source src="<?= htmlspecialchars($video['video_link']) ?>" type="video/mp4" />
-        Your browser does not support the video tag.
-    </video>
+    <div class="container-fluid mt-3">
+        <div class="row">
 
-    <!-- Custom Timeline Markers -->
-    <div id="feedbackTimeline">
-        <?php foreach ($feedbacks as $fb): ?>
-            <div class="feedback-marker" data-timestamp="<?= (int) $fb['timestampInVideo'] ?>"
-                data-content="<?= htmlspecialchars($fb['name']) ?>: <?= htmlspecialchars($fb['content']) ?>">
+            <!-- Main content (video + timeline + description) -->
+            <div class="col-md-6">
+                <h3><?= htmlspecialchars($video['title']) ?></h3>
+                <video id="videoPlayer" width="100%" controls>
+                    <source src="<?= htmlspecialchars($video['video_link']) ?>" type="video/mp4" />
+                    Your browser does not support the video tag.
+                </video>
+
+                <div class="mt-2" id="feedbackTimeline">
+                    <?php foreach ($feedbacks as $fb): ?>
+                        <div class="feedback-marker" data-timestamp="<?= (int) $fb['timestampInVideo'] ?>"
+                            data-content="<?= htmlspecialchars($fb['name']) ?>: <?= htmlspecialchars($fb['content']) ?>">
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <div id="feedbackPopup"></div>
+
+                <p class="mt-3"><?= nl2br(htmlspecialchars($video['description'])) ?></p>
             </div>
-        <?php endforeach; ?>
+
+            <!-- Feedback Section -->
+            <!-- Feedback Section -->
+            <div class="col-md-6 d-flex flex-column"  id="feedbackSection">
+                <h5>Feedback</h5>
+
+                <!-- Scrollable Feedback List -->
+                <div id="comments" class="flex-grow-1 overflow-auto mb-2 border rounded p-2 bg-light">
+                    <?php renderFeedback($feedbacks, $feedbackTree); ?>
+                </div>
+
+                <!-- Fixed Feedback Form -->
+                <?php if (isset($_SESSION['user_id'])): ?>
+                    <form method="POST" action="post_feedback.php" id="feedbackForm" class="border-top pt-2 bg-white">
+                        <input type="hidden" name="videoId" value="<?= $videoId ?>">
+                        <div class="mb-2">
+                            <input type="number" id="timestampInput" name="timestamp" class="form-control"
+                                placeholder="Time (seconds)" min="0" />
+                        </div>
+                        <div class="mb-2">
+                            <textarea name="content" placeholder="Write your feedback..." required rows="3"
+                                class="form-control"></textarea>
+                        </div>
+                        <input type="hidden" name="parentFeedbackId" id="parentFeedbackId" value="">
+                        <input type="hidden" name="editFeedbackId" id="editFeedbackId" value="">
+                        <button type="submit" class="btn btn-primary w-100">Post</button>
+                    </form>
+                <?php else: ?>
+                    <p><a href="login.php" class="btn btn-outline-secondary w-100">Log in to post feedback</a></p>
+                <?php endif; ?>
+            </div>
+
+        </div>
     </div>
-    <div id="feedbackPopup"></div>
 
-    <p><?= nl2br(htmlspecialchars($video['description'])) ?></p>
-
-    <h3>Feedback (comments will appear as video plays)</h3>
-    <div id="comments">
-        <?php renderFeedback($feedbacks, $feedbackTree); ?>
-    </div>
-
-
-    <?php if (isset($_SESSION['user_id'])): ?>
-        <h3>Post Feedback</h3>
-        <form method="POST" action="post_feedback.php" id="feedbackForm">
-            <input type="hidden" name="videoId" value="<?= $videoId ?>">
-            <input type="number" id="timestampInput" name="timestamp" placeholder="Time (seconds)" required min="0" />
-            <br>
-            <textarea name="content" placeholder="Write your feedback..." required rows="3" cols="50"></textarea><br>
-            <input type="hidden" name="parentFeedbackId" id="parentFeedbackId" value="">
-
-            <button type="submit">Post Feedback</button>
-        </form>
-    <?php else: ?>
-        <p><a href="login.php">Log in to post feedback</a></p>
-    <?php endif; ?>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const video = document.getElementById('videoPlayer');
         const comments = document.querySelectorAll('#comments .comment');
         const markers = document.querySelectorAll('.feedback-marker');
         const popup = document.getElementById('feedbackPopup');
-
-        // Update timestamp input with current time when clicked
         const timestampInput = document.getElementById('timestampInput');
+
         if (timestampInput) {
             timestampInput.addEventListener('focus', () => {
-                timestampInput.value = Math.floor(video.currentTime);
+                if (!document.getElementById('parentFeedbackId').value) {
+                    timestampInput.value = Math.floor(video.currentTime);
+                }
+                timestampInput.style.display = 'inline';
             });
         }
 
-        // Show/hide comments in sync with video time
         video.addEventListener('timeupdate', () => {
             const currentTime = Math.floor(video.currentTime);
-            const visibilityDuration = 2; // seconds
             comments.forEach(comment => {
                 const ts = parseInt(comment.getAttribute('data-timestamp'), 10);
-                const isVisible = currentTime >= ts && currentTime < ts + visibilityDuration;
-                comment.classList.toggle('visible', isVisible);
+                const visible = currentTime >= ts && currentTime < ts + 2;
+                comment.classList.toggle('visible', visible);
             });
-
         });
 
-        // Place markers on the timeline proportionally after metadata is loaded
         video.addEventListener('loadedmetadata', () => {
             const duration = video.duration;
+            const timeline = document.getElementById('feedbackTimeline');
+            const timelineWidth = timeline.offsetWidth;
+
             markers.forEach(marker => {
                 const ts = parseInt(marker.dataset.timestamp, 10);
-                const percent = (ts / duration) * 100;
-                marker.style.left = percent + '%';
+                const left = (ts / duration) * timelineWidth;
+                marker.style.left = left + 'px';
             });
         });
 
-        // Click marker to jump to time
+
         markers.forEach(marker => {
             marker.addEventListener('click', () => {
                 video.currentTime = parseInt(marker.dataset.timestamp, 10);
                 video.play();
             });
-
-            // Show popup on hover
             marker.addEventListener('mouseenter', e => {
                 popup.innerText = marker.dataset.content;
                 popup.style.left = e.pageX + 'px';
                 popup.style.top = (e.pageY - 40) + 'px';
                 popup.style.display = 'block';
             });
-
             marker.addEventListener('mouseleave', () => {
                 popup.style.display = 'none';
             });
         });
 
-
-
-    </script>
-    <script>
         document.querySelectorAll('.reply-btn').forEach(button => {
             button.addEventListener('click', () => {
                 const parentId = button.getAttribute('data-parent');
-                const form = document.getElementById('feedbackForm');
-                document.getElementById('parentFeedbackId').value = parentId;
+                const commentDiv = button.closest('.comment');
+                const timestamp = commentDiv.getAttribute('data-timestamp');
 
-                // Scroll to form and focus
+                document.getElementById('parentFeedbackId').value = parentId;
+                document.getElementById('timestampInput').value = timestamp;
+                document.getElementById('timestampInput').style.display = 'none';
+
+                const form = document.getElementById('feedbackForm');
                 form.scrollIntoView({ behavior: 'smooth' });
                 form.querySelector('textarea').focus();
             });
         });
-    </script>
 
+        document.querySelectorAll('.edit-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                document.getElementById('editFeedbackId').value = button.dataset.id;
+                document.getElementById('timestampInput').value = button.dataset.timestamp;
+                document.getElementById('timestampInput').style.display = 'inline';
+                document.querySelector('#feedbackForm textarea').value = button.dataset.content;
+                document.querySelector('#feedbackForm button[type="submit"]').textContent = 'Update';
+                document.getElementById('parentFeedbackId').value = '';
+                document.getElementById('feedbackForm').action = 'edit_feedback.php';
+                document.getElementById('feedbackForm').scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
 </body>
 
 </html>
