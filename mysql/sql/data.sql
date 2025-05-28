@@ -13,6 +13,37 @@ CREATE TABLE User (
   profile_picture VARCHAR(255),
   role enum('Mod','Webowner','WPmanager','user') DEFAULT 'user'
 );
+-- =======================
+-- Groups & Resources
+-- =======================
+
+CREATE TABLE `Group` (
+  groupId INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  createdById INT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (createdById) REFERENCES User(userId) ON DELETE CASCADE
+);
+
+CREATE TABLE GroupMember (
+  groupId INT NOT NULL,
+  userId INT NOT NULL,
+  permission VARCHAR(50) DEFAULT 'read',
+  PRIMARY KEY (groupId, userId),
+  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE CASCADE,
+  FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
+);
+
+CREATE TABLE GroupResource (
+  resourceId INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  type VARCHAR(50) NOT NULL,
+  uploadedById INT NOT NULL,
+  groupId INT NOT NULL,
+  uploaded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (uploadedById) REFERENCES User(userId) ON DELETE CASCADE,
+  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE CASCADE
+);
 
 -- =======================
 -- Core Data Tables
@@ -33,9 +64,8 @@ CREATE TABLE Video (
   groupResourceId INT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  video_size BIGINT DEFAULT 0;
+  video_size BIGINT DEFAULT 0,
   FOREIGN KEY (ownerId) REFERENCES User(userId) ON DELETE CASCADE,
-  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE SET NULL,
   FOREIGN KEY (groupResourceId) REFERENCES GroupResource(resourceId) ON DELETE SET NULL
 );
 
@@ -49,9 +79,8 @@ CREATE TABLE Sound (
   groupResourceId INT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  sound_size BIGINT DEFAULT 0;
+  sound_size BIGINT DEFAULT 0,
   FOREIGN KEY (ownerId) REFERENCES User(userId) ON DELETE CASCADE,
-  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE SET NULL,
   FOREIGN KEY (groupResourceId) REFERENCES GroupResource(resourceId) ON DELETE SET NULL
 );
 CREATE TABLE Feedback (
@@ -119,37 +148,6 @@ CREATE TABLE SurveyAnswer (
     FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
 );
 
--- =======================
--- Groups & Resources
--- =======================
-
-CREATE TABLE `Group` (
-  groupId INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(255) NOT NULL,
-  createdById INT NOT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (createdById) REFERENCES WorkspaceManager(userId) ON DELETE CASCADE
-);
-
-CREATE TABLE GroupMember (
-  groupId INT NOT NULL,
-  userId INT NOT NULL,
-  permission VARCHAR(50) DEFAULT 'read',
-  PRIMARY KEY (groupId, userId),
-  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE CASCADE,
-  FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
-);
-
-CREATE TABLE GroupResource (
-  resourceId INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(255) NOT NULL,
-  type VARCHAR(50) NOT NULL,
-  uploadedById INT NOT NULL,
-  groupId INT NOT NULL,
-  uploaded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (uploadedById) REFERENCES User(userId) ON DELETE CASCADE,
-  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE CASCADE
-);
 
 -- =======================
 -- Sample Data (for test)
