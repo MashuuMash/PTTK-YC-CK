@@ -27,6 +27,49 @@ $userName = $user['name'];
 $section = isset($_GET['section']) ? $_GET['section'] : 'manage_web_version';
 $content = '';
 
+// Handle delete survey FIRST
+if (isset($_GET['deleteSurvey'])) {
+    $deleteId = (int)$_GET['deleteSurvey'];
+    $stmt = $conn->prepare("DELETE FROM Survey WHERE surveyId = ?");
+    $stmt->bind_param("i", $deleteId);
+    $stmt->execute();
+    $stmt->close();
+    $content .= '<div class="alert alert-success">Survey deleted!</div>';
+    // Optional: redirect to avoid resubmission
+    header("Location: admin.php?section=manage_survey&deleted=1");
+    exit();
+}
+ // Handle survey creation
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_survey'])) {
+    $title = trim($_POST['survey_title']);
+    $desc = trim($_POST['survey_description']);
+    $start = $_POST['start_date'];
+    $end = $_POST['end_date'];
+
+    if ($end < $start) {
+        $content .= '<div class="alert alert-danger">End date cannot be before start date.</div>';
+    } else {
+        $stmt = $conn->prepare("INSERT INTO Survey (title, description, start_date, end_date) VALUES (?, ?, ?, ?)");
+        $stmt->bind_param("ssss", $title, $desc, $start, $end);
+        $stmt->execute();
+        $newSurveyId = $stmt->insert_id;
+        $stmt->close();
+        // Redirect to edit page to add questions
+        header("Location: admin.php?section=manage_survey&surveyId=$newSurveyId&created=1");
+        exit();
+    }
+}
+// Handle edit survey (show form)
+if (isset($_GET['surveyId'])) {
+    $editId = (int)$_GET['surveyId'];
+    $stmt = $conn->prepare("SELECT * FROM Survey WHERE surveyId = ?");
+    $stmt->bind_param("i", $editId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $survey = $result->fetch_assoc();
+    $stmt->close();
+}
+
 switch ($section) {
     case 'manage_web_version':
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_version'])) {
@@ -142,8 +185,11 @@ switch ($section) {
                 $stmt = $conn->prepare("INSERT INTO Survey (title, description, start_date, end_date) VALUES (?, ?, ?, ?)");
                 $stmt->bind_param("ssss", $title, $desc, $start, $end);
                 $stmt->execute();
+                $newSurveyId = $stmt->insert_id;
                 $stmt->close();
-                $content .= '<div class="alert alert-success">Survey created!</div>';
+                // Redirect to edit page to add questions
+                header("Location: admin.php?section=manage_survey&surveyId=$newSurveyId&created=1");
+                exit();
             }
         }
         // Handle edit survey (show form)
@@ -180,7 +226,54 @@ switch ($section) {
                 <button type="submit" name="update_survey" class="btn btn-primary">Update Survey</button>
             </form>
             ';
+
+            // Add Question Form
+            $content .= '
+            <h4>Add Question</h4>
+            <form method="POST">
+                <input type="hidden" name="surveyId" value="' . $survey['surveyId'] . '">
+                <div class="mb-2">
+                    <input type="text" name="question_text" class="form-control" placeholder="Enter question" required>
+                </div>
+                <button type="submit" name="add_question" class="btn btn-success btn-sm">Add Question</button>
+            </form>
+            ';
+
+            // Handle add question
+            if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_question'])) {
+                $surveyId = (int)$_POST['surveyId'];
+                $questionText = trim($_POST['question_text']);
+                $stmt = $conn->prepare("INSERT INTO SurveyQuestion (surveyId, question_text) VALUES (?, ?)");
+                $stmt->bind_param("is", $surveyId, $questionText);
+                $stmt->execute();
+                $stmt->close();
+                header("Location: admin.php?section=manage_survey&surveyId=$surveyId");
+                exit();
             }
+
+            // List questions
+            $qResult = $conn->query("SELECT * FROM SurveyQuestion WHERE surveyId = " . (int)$survey['surveyId']);
+            $content .= '<h5>Questions</h5><ul class="list-group">';
+            while ($q = $qResult->fetch_assoc()) {
+                $content .= '<li class="list-group-item d-flex justify-content-between align-items-center">'
+                    . htmlspecialchars($q['question_text'])
+                    . '<span>
+                        <a href="#"
+   class="btn btn-sm btn-secondary view-answers-btn"
+   data-question-id="' . $q['questionId'] . '"
+>View Answers</a>
+                        <a href="#"
+   class="btn btn-sm btn-info edit-question-btn"
+   data-bs-toggle="modal"
+   data-bs-target="#editQuestionModal"
+   data-id="' . $q['questionId'] . '"
+   data-text="' . htmlspecialchars($q['question_text'], ENT_QUOTES) . '"
+>Edit</a>
+                        <a href="admin.php?section=manage_survey&surveyId=' . $survey['surveyId'] . '&deleteQuestion=' . $q['questionId'] . '" class="btn btn-sm btn-danger" onclick="return confirm(\'Delete this question?\')">Remove</a>
+                    </span></li>';
+            }
+            $content .= '</ul>';
+        }
         }
         // Handle update survey (process form)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_survey'])) {
@@ -218,8 +311,6 @@ switch ($section) {
         }
         $content .= '</ul>';
 
-        // TODO: Add logic for editing, deleting, viewing questions, and user answers
-
         break;
     case 'moderating':
         $content = '
@@ -235,14 +326,84 @@ switch ($section) {
         ';
 }
 
-// Handle delete survey
-if (isset($_GET['deleteSurvey'])) {
-    $deleteId = (int)$_GET['deleteSurvey'];
-    $stmt = $conn->prepare("DELETE FROM Survey WHERE surveyId = ?");
+// Handle delete question
+if (isset($_GET['deleteQuestion'])) {
+    $deleteId = (int)$_GET['deleteQuestion'];
+    $stmt = $conn->prepare("DELETE FROM SurveyQuestion WHERE questionId = ?");
     $stmt->bind_param("i", $deleteId);
     $stmt->execute();
     $stmt->close();
-    $content .= '<div class="alert alert-success">Survey deleted!</div>';
+    // Redirect to avoid resubmission
+    $surveyId = isset($_GET['surveyId']) ? (int)$_GET['surveyId'] : 0;
+    header("Location: admin.php?section=manage_survey&surveyId=$surveyId&deletedQuestion=1");
+    exit();
+}
+
+// Handle edit question (show form)
+if (isset($_GET['editQuestion'])) {
+    $editQId = (int)$_GET['editQuestion'];
+    $stmt = $conn->prepare("SELECT * FROM SurveyQuestion WHERE questionId = ?");
+    $stmt->bind_param("i", $editQId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $editQ = $result->fetch_assoc();
+    $stmt->close();
+
+    if ($editQ) {
+        $content .= '
+        <form method="POST" class="mb-2">
+            <input type="hidden" name="edit_question_id" value="' . $editQ['questionId'] . '">
+            <div class="mb-2">
+                <input type="text" name="edit_question_text" class="form-control" value="' . htmlspecialchars($editQ['question_text']) . '" required>
+            </div>
+            <button type="submit" name="update_question" class="btn btn-primary btn-sm">Update Question</button>
+        </form>
+        ';
+    }
+}
+
+// Handle update question (process form)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_question'])) {
+    $editQId = (int)$_POST['edit_question_id'];
+    $editQText = trim($_POST['edit_question_text']);
+    $stmt = $conn->prepare("UPDATE SurveyQuestion SET question_text=? WHERE questionId=?");
+    $stmt->bind_param("si", $editQText, $editQId);
+    $stmt->execute();
+    $stmt->close();
+    $surveyId = isset($_GET['surveyId']) ? (int)$_GET['surveyId'] : 0;
+    header("Location: admin.php?section=manage_survey&surveyId=$surveyId&updatedQuestion=1");
+    exit();
+}
+
+// Handle view answers
+if (isset($_GET['viewAnswers'])) {
+    $questionId = (int)$_GET['viewAnswers'];
+    $stmt = $conn->prepare("SELECT a.*, u.name FROM SurveyAnswer a JOIN User u ON a.userId = u.userId WHERE a.questionId = ?");
+    $stmt->bind_param("i", $questionId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $content .= '<h5>User Answers</h5><ul class="list-group">';
+    while ($ans = $result->fetch_assoc()) {
+        $content .= '<li class="list-group-item"><strong>' . htmlspecialchars($ans['name']) . ':</strong> ' . htmlspecialchars($ans['answer_text']) . '</li>';
+    }
+    $content .= '</ul>';
+    $stmt->close();
+}
+
+// Fetch answers for a question (AJAX)
+if (isset($_GET['fetchAnswers']) && isset($_GET['questionId'])) {
+    header('Content-Type: application/json');
+    $questionId = (int)$_GET['questionId'];
+    $stmt = $conn->prepare("SELECT a.answer_text, u.name FROM SurveyAnswer a JOIN User u ON a.userId = u.userId WHERE a.questionId = ?");
+    $stmt->bind_param("i", $questionId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $answers = [];
+    while ($row = $result->fetch_assoc()) {
+        $answers[] = $row;
+    }
+    echo json_encode($answers);
+    exit();
 }
 ?>
 
@@ -308,8 +469,8 @@ if (isset($_GET['deleteSurvey'])) {
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
-            <a class="navbar-brand" href="?section=manage_web_version">
-                Admin Dashboard
+            <a class="navbar-brand" href="index.php">
+                Video Feedback
             </a>
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav ml-auto">
@@ -336,5 +497,79 @@ if (isset($_GET['deleteSurvey'])) {
     <div class="content">
         <?= $content ?>
     </div>
+
+    <!-- Edit Question Modal -->
+<div class="modal fade" id="editQuestionModal" tabindex="-1" aria-labelledby="editQuestionModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST" id="editQuestionForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editQuestionModalLabel">Edit Question</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="edit_question_id" id="edit_question_id">
+          <div class="mb-2">
+            <input type="text" name="edit_question_text" id="edit_question_text" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" name="update_question" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- View Answers Modal -->
+<div class="modal fade" id="viewAnswersModal" tabindex="-1" aria-labelledby="viewAnswersModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="viewAnswersModalLabel">User Answers</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="answers_list">
+        <!-- Answers will be loaded here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.edit-question-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.getElementById('edit_question_id').value = this.dataset.id;
+            document.getElementById('edit_question_text').value = this.dataset.text;
+        });
+    });
+
+    document.querySelectorAll('.view-answers-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            var questionId = this.dataset.questionId;
+            fetch('admin.php?fetchAnswers=1&questionId=' + questionId)
+                .then(response => response.json())
+                .then(data => {
+                    let html = '<ul class="list-group">';
+                    if (data.length === 0) {
+                        html += '<li class="list-group-item">No answers yet.</li>';
+                    } else {
+                        data.forEach(function(ans) {
+                            html += '<li class="list-group-item"><strong>' + ans.name + ':</strong> ' + ans.answer_text + '</li>';
+                        });
+                    }
+                    html += '</ul>';
+                    document.getElementById('answers_list').innerHTML = html;
+                    var modal = new bootstrap.Modal(document.getElementById('viewAnswersModal'));
+                    modal.show();
+                });
+        });
+    });
+});
+</script>
 </body>
 </html>
