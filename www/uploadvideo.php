@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $filename = uniqid('video_', true) . '.' . $ext;
         $target = __DIR__ . '/videos/' . $filename;
         if (move_uploaded_file($_FILES['video_file']['tmp_name'], $target)) {
-            $video_link = 'www/videos/' . $filename;
+            $video_link = 'videos/' . $filename;
         }
     }
 

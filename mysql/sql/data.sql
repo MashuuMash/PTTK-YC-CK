@@ -40,6 +40,7 @@ CREATE TABLE GroupResource (
   type VARCHAR(50) NOT NULL,
   uploadedById INT NOT NULL,
   groupId INT NOT NULL,
+  permission VARCHAR(50) DEFAULT 'read',
   uploaded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (uploadedById) REFERENCES User(userId) ON DELETE CASCADE,
   FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE CASCADE

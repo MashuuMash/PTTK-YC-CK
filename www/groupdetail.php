@@ -27,6 +27,13 @@ $stmt->execute();
 $members = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
 
+// Get videos for this group
+$stmt = $conn->prepare("SELECT * FROM Video WHERE groupId = ?");
+$stmt->bind_param("i", $groupId);
+$stmt->execute();
+$groupVideos = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+
 $isOwner = ($_SESSION['user_id'] == $group['createdById']);
 ?>
 <!DOCTYPE html>
@@ -40,13 +47,14 @@ $isOwner = ($_SESSION['user_id'] == $group['createdById']);
 
 <body>
     <div class="container mt-4">
-        <h2><?= htmlspecialchars($group['name']) ?> (ID: <?= $group['groupId'] ?>)</h2>
-        <p>Created by: <?= htmlspecialchars($group['createdById']) ?></p>
+        <h2><?= htmlspecialchars($group['name']) ?></h2>
+        <p>Created by: <?= htmlspecialchars($members[array_search($group['createdById'], array_column($members, 'userId'))]['name'] ?? 'Unknown') ?></p>
         <h4>Members</h4>
-        <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#manageMemberModal">
+        
+        <?php if ($isOwner): ?>
+            <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#manageMemberModal">
             Manage Members
         </button>
-        <?php if ($isOwner): ?>
             <!-- Edit Group Button -->
             <button type="button" class="btn btn-warning ms-2" data-bs-toggle="modal" data-bs-target="#editGroupModal">
                 Edit Group
@@ -57,6 +65,7 @@ $isOwner = ($_SESSION['user_id'] == $group['createdById']);
             </button>
         <?php endif; ?>
         <a href="group.php" class="btn btn-secondary mt-3">Back to Groups</a>
+        
     </div>
 
     <!-- Edit Group Modal -->
@@ -276,5 +285,33 @@ $isOwner = ($_SESSION['user_id'] == $group['createdById']);
 
         const ownerId = <?= (int)$group['createdById'] ?>;
     </script>
+
+    <div class="container mt-4">
+        <h4 class="mt-4">Group Videos</h4>
+        <?php if (empty($groupVideos)): ?>
+            <div class="alert alert-info">No videos in this group.</div>
+        <?php else: ?>
+            <div class="row">
+                <?php foreach ($groupVideos as $video): ?>
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title"><?= htmlspecialchars($video['title']) ?></h5>
+                                <video width="100%" controls>
+                                    <source src="<?= htmlspecialchars($video['video_link']) ?>" type="video/mp4" />
+                                    Your browser does not support the video tag.
+                                </video>
+                                <p class="mt-2"><?= nl2br(htmlspecialchars($video['description'])) ?></p>
+                                <a href="video.php?videoId=<?= $video['videoId'] ?>" class="btn btn-outline-primary btn-sm mt-2">Watch</a>
+                            </div>
+                            <div class="card-footer text-muted">
+                                Uploaded: <?= htmlspecialchars($video['created_at']) ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
 </body>
 </html>
