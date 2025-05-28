@@ -29,11 +29,31 @@ CREATE TABLE Video (
   description TEXT,
   ownerId INT NOT NULL,
   video_link VARCHAR(255) DEFAULT 'www/videos/default_video.mp4',
+  groupId INT NULL,
+  groupResourceId INT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (ownerId) REFERENCES User(userId) ON DELETE CASCADE
+  video_size BIGINT DEFAULT 0;
+  FOREIGN KEY (ownerId) REFERENCES User(userId) ON DELETE CASCADE,
+  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE SET NULL,
+  FOREIGN KEY (groupResourceId) REFERENCES GroupResource(resourceId) ON DELETE SET NULL
 );
 
+CREATE TABLE Sound (
+  soundId INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  ownerId INT NOT NULL,
+  sound_link VARCHAR(255) DEFAULT 'www/sounds/default_sound.mp3',
+  groupId INT NULL,
+  groupResourceId INT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  sound_size BIGINT DEFAULT 0;
+  FOREIGN KEY (ownerId) REFERENCES User(userId) ON DELETE CASCADE,
+  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE SET NULL,
+  FOREIGN KEY (groupResourceId) REFERENCES GroupResource(resourceId) ON DELETE SET NULL
+);
 CREATE TABLE Feedback (
   feedbackId INT AUTO_INCREMENT PRIMARY KEY,
   content TEXT NOT NULL,
