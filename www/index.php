@@ -68,6 +68,11 @@ if ($isLoggedIn) {
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
+                <li>
+                    <a href="/group.php" class="nav-link p-0" title="Group">
+                            <span class="text-white ms-2">Group</span>
+                        </a>
+                </li>
                 <?php if ($isLoggedIn): ?>
                     <li class="nav-item">
                         <a class="nav-link" href="survey_user.php">Survey</a>
@@ -97,6 +102,7 @@ if ($isLoggedIn) {
                         <a class="nav-link" href="/register.php">Register</a>
                     </li>
                 <?php endif; ?>
+                
             </ul>
         </div>
     </div>
