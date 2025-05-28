@@ -1,0 +1,340 @@
+<?php
+session_start();
+require_once 'admin/db.php';
+
+// Check if user is logged in and has Webowner role
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit();
+}
+
+$userId = $_SESSION['user_id'];
+$stmt = $conn->prepare("SELECT name, role FROM User WHERE userId = ?");
+$stmt->bind_param("i", $userId);
+$stmt->execute();
+$result = $stmt->get_result();
+$user = $result->fetch_assoc();
+$stmt->close();
+
+if (!$user || $user['role'] !== 'Webowner') {
+    header('Location: login.php');
+    exit();
+}
+
+$userName = $user['name'];
+
+// Determine which section to display
+$section = isset($_GET['section']) ? $_GET['section'] : 'manage_web_version';
+$content = '';
+
+switch ($section) {
+    case 'manage_web_version':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_version'])) {
+            if (isset($_FILES['version_file']) && $_FILES['version_file']['error'] === UPLOAD_ERR_OK) {
+                $fileTmp = $_FILES['version_file']['tmp_name'];
+                $fileName = basename($_FILES['version_file']['name']);
+                $versionLabel = trim($_POST['version_label']);
+                $description = trim($_POST['description']);
+
+                $targetDir = __DIR__ . '/web_versions/';
+                if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
+                $targetPath = $targetDir . $fileName;
+
+                if (move_uploaded_file($fileTmp, $targetPath)) {
+                    // Save to DB
+                    $stmt = $conn->prepare("INSERT INTO FrontendVersion (version_label, description) VALUES (?, ?)");
+                    $stmt->bind_param("ss", $versionLabel, $description);
+                    $stmt->execute();
+                    $stmt->close();
+                    $content .= '<div class="alert alert-success">Version uploaded!</div>';
+                } else {
+                    $content .= '<div class="alert alert-danger">Upload failed.</div>';
+                }
+            }
+        }
+
+        // Handle rollback
+        if (isset($_POST['rollback_version'])) {
+            $versionId = (int)$_POST['version_id'];
+            $versionLabel = $_POST['version_label'];
+            // Find the file (for demo, just show a message)
+            // In real use, you would extract/copy the files from web_versions/ to your live frontend folder
+            $content .= '<div class="alert alert-warning">Rollback to '. $versionLabel . ' version ID: ' . $versionId . '</div>';
+        }
+
+        // List versions
+        $versions = [];
+        $result = $conn->query("SELECT * FROM FrontendVersion ORDER BY created_at DESC");
+        while ($row = $result->fetch_assoc()) {
+            $versions[] = $row;
+        }
+
+        $content .= '
+            <h2>Manage Web Version</h2>
+            <form method="POST" enctype="multipart/form-data" class="mb-4">
+                <div class="mb-2">
+                    <label>Version Label</label>
+                    <input type="text" name="version_label" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label>Description</label>
+                    <textarea name="description" class="form-control"></textarea>
+                </div>
+                <div class="mb-2">
+                    <label>Frontend ZIP File</label>
+                    <input type="file" name="version_file" class="form-control" required>
+                </div>
+                <button type="submit" name="upload_version" class="btn btn-primary">Upload New Version</button>
+            </form>
+            <h4>Available Versions</h4>
+            <table class="table table-bordered">
+                <tr><th>ID</th><th>Label</th><th>Description</th><th>Uploaded</th><th>Action</th></tr>';
+        foreach ($versions as $v) {
+            $content .= '<tr>
+                <td>' . $v['id'] . '</td>
+                <td>' . htmlspecialchars($v['version_label']) . '</td>
+                <td>' . htmlspecialchars($v['description']) . '</td>
+                <td>' . $v['created_at'] . '</td>
+                <td>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="version_id" value="' . $v['id'] . '">
+                        <button type="submit" name="rollback_version" class="btn btn-warning btn-sm">Rollback</button>
+                    </form>
+                </td>
+            </tr>';
+        }
+        $content .= '</table>';
+        break;
+    case 'manage_survey':
+        $content .= '
+            <h2>Create New Survey</h2>
+            <form method="POST" class="mb-4">
+                <div class="mb-2">
+                    <label>Title</label>
+                    <input type="text" name="survey_title" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label>Description</label>
+                    <textarea name="survey_description" class="form-control"></textarea>
+                </div>
+                <div class="mb-2">
+                    <label>Start Date</label>
+                    <input type="date" name="start_date" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label>End Date</label>
+                    <input type="date" name="end_date" class="form-control" required>
+                </div>
+                <button type="submit" name="create_survey" class="btn btn-primary">Create Survey</button>
+            </form>
+        ';
+
+        // Handle survey creation
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_survey'])) {
+            $title = trim($_POST['survey_title']);
+            $desc = trim($_POST['survey_description']);
+            $start = $_POST['start_date'];
+            $end = $_POST['end_date'];
+
+            if ($end < $start) {
+                $content .= '<div class="alert alert-danger">End date cannot be before start date.</div>';
+            } else {
+                $stmt = $conn->prepare("INSERT INTO Survey (title, description, start_date, end_date) VALUES (?, ?, ?, ?)");
+                $stmt->bind_param("ssss", $title, $desc, $start, $end);
+                $stmt->execute();
+                $stmt->close();
+                $content .= '<div class="alert alert-success">Survey created!</div>';
+            }
+        }
+        // Handle edit survey (show form)
+        if (isset($_GET['surveyId'])) {
+            $editId = (int)$_GET['surveyId'];
+            $stmt = $conn->prepare("SELECT * FROM Survey WHERE surveyId = ?");
+            $stmt->bind_param("i", $editId);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $survey = $result->fetch_assoc();
+            $stmt->close();
+
+        if ($survey) {
+            $content .= '
+            <h2>Edit Survey</h2>
+            <form method="POST" class="mb-4">
+                <input type="hidden" name="edit_survey_id" value="' . $survey['surveyId'] . '">
+                <div class="mb-2">
+                    <label>Title</label>
+                    <input type="text" name="survey_title" class="form-control" value="' . htmlspecialchars($survey['title']) . '" required>
+                </div>
+                <div class="mb-2">
+                    <label>Description</label>
+                    <textarea name="survey_description" class="form-control">' . htmlspecialchars($survey['description']) . '</textarea>
+                </div>
+                <div class="mb-2">
+                    <label>Start Date</label>
+                    <input type="date" name="start_date" class="form-control" value="' . $survey['start_date'] . '" required>
+                </div>
+                <div class="mb-2">
+                    <label>End Date</label>
+                    <input type="date" name="end_date" class="form-control" value="' . $survey['end_date'] . '" required>
+                </div>
+                <button type="submit" name="update_survey" class="btn btn-primary">Update Survey</button>
+            </form>
+            ';
+            }
+        }
+        // Handle update survey (process form)
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_survey'])) {
+            $editId = (int)$_POST['edit_survey_id'];
+            $title = trim($_POST['survey_title']);
+            $desc = trim($_POST['survey_description']);
+            $start = $_POST['start_date'];
+            $end = $_POST['end_date'];
+
+        if ($end < $start) {
+            $content .= '<div class="alert alert-danger">End date cannot be before start date.</div>';
+        } else {
+            $stmt = $conn->prepare("UPDATE Survey SET title=?, description=?, start_date=?, end_date=? WHERE surveyId=?");
+            $stmt->bind_param("ssssi", $title, $desc, $start, $end, $editId);
+            $stmt->execute();
+            $stmt->close();
+            header("Location: admin.php?section=manage_survey&surveyId=" . $editId . "&updated=1");
+            exit();
+        }
+        }
+        // List Surveys
+        $surveys = [];
+        $result = $conn->query("SELECT * FROM Survey ORDER BY created_at DESC");
+        while ($row = $result->fetch_assoc()) {
+            $surveys[] = $row;
+        }
+        $content .= '<h4>Survey List</h4><ul class="list-group">';
+        foreach ($surveys as $s) {
+            $content .= '<li class="list-group-item d-flex justify-content-between align-items-center">'
+                . htmlspecialchars($s['title']) . ' (' . $s['start_date'] . ' to ' . $s['end_date'] . ')'
+                . '<span>
+                    <a href="admin.php?section=manage_survey&surveyId=' . $s['surveyId'] . '" class="btn btn-sm btn-info">Edit</a>
+                    <a href="admin.php?section=manage_survey&deleteSurvey=' . $s['surveyId'] . '" class="btn btn-sm btn-danger" onclick="return confirm(\'Delete this survey?\')">Delete</a>
+                </span></li>';
+        }
+        $content .= '</ul>';
+
+        // TODO: Add logic for editing, deleting, viewing questions, and user answers
+
+        break;
+    case 'moderating':
+        $content = '
+            <h2>Moderating</h2>
+            <p>Here you can moderate user content, feedback, or comments. (Add your moderation UI here.)</p>
+        ';
+        break;
+    default:
+        $content = '
+            <h2>Welcome, ' . htmlspecialchars($userName) . '!</h2>
+            <p>Your role: Webowner</p>
+            <p>Select an option from the sidebar to manage the system.</p>
+        ';
+}
+
+// Handle delete survey
+if (isset($_GET['deleteSurvey'])) {
+    $deleteId = (int)$_GET['deleteSurvey'];
+    $stmt = $conn->prepare("DELETE FROM Survey WHERE surveyId = ?");
+    $stmt->bind_param("i", $deleteId);
+    $stmt->execute();
+    $stmt->close();
+    $content .= '<div class="alert alert-success">Survey deleted!</div>';
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            margin: 0;
+            background: #f8f9fa;
+        }
+        .navbar {
+            background-color: #A87E62;
+            color: white;
+            padding: 15px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        .navbar .navbar-brand {
+            color: white;
+            font-weight: bold;
+        }
+        .navbar .nav-link {
+            color: white;
+        }
+        .sidebar {
+            height: 100vh;
+            background-color: #6a1000;
+            color: white;
+            padding: 20px;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            width: 250px;
+            overflow-y: auto;
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .sidebar a.active, .sidebar a:hover {
+            background-color: #5a0e00;
+        }
+        .content {
+            margin-left: 270px;
+            margin-top: 80px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="?section=manage_web_version">
+                Admin Dashboard
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <span class="nav-link">Welcome, <?= htmlspecialchars($userName) ?>!</span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="logout.php">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h4>Admin Menu</h4>
+        <a href="?section=manage_web_version" class="<?= $section === 'manage_web_version' ? 'active' : '' ?>">Manage Web Version</a>
+        <a href="?section=manage_survey" class="<?= $section === 'manage_survey' ? 'active' : '' ?>">Manage Survey</a>
+        <a href="?section=moderating" class="<?= $section === 'moderating' ? 'active' : '' ?>">Moderating</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+        <?= $content ?>
+    </div>
+</body>
+</html>

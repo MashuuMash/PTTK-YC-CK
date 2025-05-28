@@ -2,10 +2,9 @@
 session_start();
 require_once 'admin/db.php';
 
-// Use 'user_id' as set in your login/register logic
+// Login check
 $isLoggedIn = isset($_SESSION['user_id']);
 $userId = $isLoggedIn ? $_SESSION['user_id'] : null;
-
 $user = null;
 if ($isLoggedIn) {
     $stmt = $conn->prepare("SELECT profile_picture, name FROM User WHERE userId = ?");
@@ -13,6 +12,18 @@ if ($isLoggedIn) {
     $stmt->execute();
     $result = $stmt->get_result();
     $user = $result->fetch_assoc();
+    $stmt->close();
+}
+// Role check
+$user = null;
+$userRole = null;
+if ($isLoggedIn) {
+    $stmt = $conn->prepare("SELECT profile_picture, name, role FROM User WHERE userId = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $userRole = $user['role'] ?? null;
     $stmt->close();
 }
 ?>
@@ -59,12 +70,22 @@ if ($isLoggedIn) {
             <ul class="navbar-nav ms-auto">
                 <?php if ($isLoggedIn): ?>
                     <li class="nav-item">
+                        <a class="nav-link" href="survey_user.php">Survey</a>
+                    </li>
+                    <?php if ($userRole === 'Webowner'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin.php">Dashboard</a>
+                        </li>
+                    <?php endif; ?>
+                    <li class="nav-item">
                         <a class="nav-link" href="/logout.php">Logout</a>
                     </li>
                     <li class="nav-item navbar-profile d-flex align-items-center">
                         <a href="/profile.php" class="nav-link p-0" title="Profile">
                             <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
-                                alt="Profile">
+                                alt="Profile"
+                                class="rounded-circle"
+                                style="width:32px; height:32px; object-fit:cover;">
                             <span class="text-white ms-2"><?= htmlspecialchars($user['name'] ?? '') ?></span>
                         </a>
                     </li>

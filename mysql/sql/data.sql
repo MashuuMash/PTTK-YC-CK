@@ -10,28 +10,8 @@ CREATE TABLE User (
   name VARCHAR(255) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
-  is_verified BOOLEAN DEFAULT FALSE,
-  verification_token VARCHAR(64),
-  reset_token VARCHAR(64),
-  reset_token_expires DATETIME,
-  profile_picture VARCHAR(255) DEFAULT 'www/images/default_pic.png',
-  role VARCHAR(50) DEFAULT 'User'
-);
-
--- Inheritance-like role tables
-CREATE TABLE Moderator (
-  userId INT PRIMARY KEY,
-  FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
-);
-
-CREATE TABLE WebOwner (
-  userId INT PRIMARY KEY,
-  FOREIGN KEY (userId) REFERENCES Moderator(userId) ON DELETE CASCADE
-);
-
-CREATE TABLE WorkspaceManager (
-  userId INT PRIMARY KEY,
-  FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
+  profile_picture VARCHAR(255),
+  role enum('Mod','Webowner','WPmanager','user') DEFAULT 'user'
 );
 
 -- =======================
@@ -79,6 +59,47 @@ CREATE TABLE ReportedFeedback (
 );
 
 -- =======================
+-- Manage version
+-- =======================
+
+CREATE TABLE FrontendVersion (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  version_label VARCHAR(100) NOT NULL,
+  description TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =======================
+-- Survey and Poll Tables
+-- =======================
+
+CREATE TABLE Survey (
+    surveyId INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE SurveyQuestion (
+    questionId INT AUTO_INCREMENT PRIMARY KEY,
+    surveyId INT NOT NULL,
+    question_text TEXT NOT NULL,
+    FOREIGN KEY (surveyId) REFERENCES Survey(surveyId) ON DELETE CASCADE
+);
+
+CREATE TABLE SurveyAnswer (
+    answerId INT AUTO_INCREMENT PRIMARY KEY,
+    questionId INT NOT NULL,
+    userId INT NOT NULL,
+    answer_text TEXT NOT NULL,
+    answered_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (questionId) REFERENCES SurveyQuestion(questionId) ON DELETE CASCADE,
+    FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
+);
+
+-- =======================
 -- Groups & Resources
 -- =======================
 
@@ -114,10 +135,11 @@ CREATE TABLE GroupResource (
 -- Sample Data (for test)
 -- =======================
 
-INSERT INTO User (email, name, password_hash, is_verified, profile_picture)
+INSERT INTO User (email, name, password_hash, profile_picture, role)
 VALUES
-('alice@example.com', 'Alice', '$2y$12$9a2Jf.FsCkL9/.MW7u47tubz9xo46uHMShNuTTYFyQzwJC4x0LDvG', TRUE, 'www/images/default_pic.png'),
-('bob@example.com', 'Bob', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', TRUE, 'www/images/default_pic.png');
+('alice@example.com', 'Alice', '$2y$12$9a2Jf.FsCkL9/.MW7u47tubz9xo46uHMShNuTTYFyQzwJC4x0LDvG', 'www/images/default_pic.png','user'),
+('bob@example.com', 'Bob', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'www/images/default_pic.png','user'),
+('admin@example.com', 'Admin', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'www/images/default_pic.png','Webowner');
 
 
 INSERT INTO Video (title, description, ownerId, video_link)

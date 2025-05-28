@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         try {
             $stmt = $conn->prepare("
-                SELECT userId, email, name, password_hash, is_verified
+                SELECT userId, email, name, password_hash
                 FROM User
                 WHERE email = ?
                 LIMIT 1
@@ -41,7 +41,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['user_id'] = $user['userId'];
                     $_SESSION['email'] = $user['email'];
                     $_SESSION['display_name'] = $user['name'];
-                    $_SESSION['is_verified'] = $user['is_verified'];
 
                     header('Location: /');
                     exit;

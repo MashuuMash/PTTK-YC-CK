@@ -29,9 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $password_hash = password_hash($password, PASSWORD_BCRYPT);
 
-            // Set is_verified to TRUE since no email verification
             $stmt = $conn->prepare(
-                "INSERT INTO User (email, name, password_hash, is_verified) VALUES (?, ?, ?, TRUE)"
+                "INSERT INTO User (email, name, password_hash) VALUES (?, ?, ?)"
             );
             $stmt->bind_param("sss", $email, $name, $password_hash);
             if ($stmt->execute()) {
@@ -40,7 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id'] = $user_id;
                 $_SESSION['email'] = $email;
                 $_SESSION['display_name'] = $name;
-                $_SESSION['is_verified'] = true;
 
                 header("Location: register_success.php");
                 exit;
