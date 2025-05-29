@@ -5,6 +5,7 @@ require_once 'admin/db.php';
 if (!isset($_SESSION['user_id'])) die("Not logged in");
 
 $name = trim($_POST['name'] ?? '');
+$description = trim($_POST['description'] ?? ''); // Add this line
 $type = $_POST['type'] ?? '';
 $groupId = (int)($_POST['groupId'] ?? 0);
 $userId = $_SESSION['user_id'];
@@ -22,8 +23,8 @@ if ($type === 'video') {
     $video_size = $_FILES['resource_file']['size'];
 
     // Insert into Video
-    $stmt = $conn->prepare("INSERT INTO Video (title, description, ownerId, video_link, groupId, video_size) VALUES (?, '', ?, ?, ?, ?)");
-    $stmt->bind_param("sisii", $name, $userId, $video_link, $groupId, $video_size);
+    $stmt = $conn->prepare("INSERT INTO Video (title, description, ownerId, video_link, groupId, video_size) VALUES (?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param("ssisii", $name, $description, $userId, $video_link, $groupId, $video_size);
     $stmt->execute();
     $videoId = $stmt->insert_id;
     $stmt->close();
@@ -50,8 +51,8 @@ if ($type === 'video') {
     $miscellaneous_size = $_FILES['resource_file']['size'];
 
     // Insert into miscellaneous
-    $stmt = $conn->prepare("INSERT INTO miscellaneous (title, description, ownerId, miscellaneous_link, groupId, miscellaneous_size) VALUES (?, '', ?, ?, ?, ?)");
-    $stmt->bind_param("sisii", $name, $userId, $miscellaneous_link, $groupId, $miscellaneous_size);
+    $stmt = $conn->prepare("INSERT INTO miscellaneous (title, description, ownerId, miscellaneous_link, groupId, miscellaneous_size) VALUES (?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param("ssisii", $name, $description, $userId, $miscellaneous_link, $groupId, $miscellaneous_size);
     $stmt->execute();
     $miscellaneousId = $stmt->insert_id;
     $stmt->close();
