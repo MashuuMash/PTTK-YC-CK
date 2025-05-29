@@ -64,6 +64,7 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
             echo '</div>';
         }
         echo '<button class="btn btn-sm btn-outline-primary reply-btn" data-parent="' . $fb['feedbackId'] . '">Reply</button>';
+        echo '<button class="btn btn-sm btn-outline-warning report-btn" data-type="feedback" data-id="' . $fb['feedbackId'] . '">Report Feedback</button>';
         echo '<div class="replies ms-3 mt-2">';
         renderFeedback($feedbacks, $feedbackTree, $fb['feedbackId']);
         echo '</div>';
@@ -168,6 +169,7 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
             display: flex;
             align-items: center;
         }
+
         .navbar-profile img {
             width: 32px;
             height: 32px;
@@ -221,6 +223,7 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
                 <div id="feedbackPopup"></div>
 
                 <p class="mt-3"><?= nl2br(htmlspecialchars($video['description'])) ?></p>
+                <button class="btn btn-warning report-btn" data-type="video" data-id="<?= $videoId ?>">Report Video</button>
             </div>
 
             <!-- Feedback Section -->
@@ -255,6 +258,31 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
             </div>
 
         </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <form method="POST" id="reportForm">
+            <div class="modal-header">
+              <h5 class="modal-title" id="reportModalLabel">Report</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" name="report_type" id="report_type">
+              <input type="hidden" name="target_id" id="target_id">
+              <div class="mb-2">
+                <label for="report_reason">Reason</label>
+                <textarea name="report_reason" id="report_reason" class="form-control" required></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="submit" class="btn btn-danger">Submit Report</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -340,7 +368,88 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
                 document.getElementById('feedbackForm').scrollIntoView({ behavior: 'smooth' });
             });
         });
+
+        // Report functionality
+        document.addEventListener('click', function (e) {
+            if (e.target.matches('.report-btn')) {
+                const feedbackId = e.target.getAttribute('data-id');
+                document.getElementById('target_id').value = feedbackId;
+                const reportType = e.target.getAttribute('data-type');
+                document.getElementById('report_type').value = reportType;
+
+                // Show modal
+                const modalEl = document.getElementById('reportModal');
+                let reportModal = bootstrap.Modal.getInstance(modalEl);
+                if (!reportModal) {
+                    reportModal = new bootstrap.Modal(modalEl);
+                }
+                reportModal.show();
+            }
+        });
+
+        document.getElementById('reportForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            fetch('report_feedback.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Report submitted successfully.');
+                    const modalEl = document.getElementById('reportModal');
+                    const reportModal = bootstrap.Modal.getInstance(modalEl);
+                    if (reportModal) reportModal.hide();
+                } else {
+                    alert('Error submitting report: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error submitting report. Please try again later.');
+            });
+        });
+
+        document.querySelectorAll('.report-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.getElementById('report_type').value = this.dataset.type; // 'video' or 'feedback'
+                document.getElementById('target_id').value = this.dataset.id;
+                document.getElementById('report_reason').value = '';
+                var modal = new bootstrap.Modal(document.getElementById('reportModal'));
+                modal.show();
+            });
+        });
     </script>
 </body>
 
 </html>
+
+<?php
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['report_type'])) {
+    header('Content-Type: application/json');
+    $type = $_POST['report_type'];
+    $targetId = (int)$_POST['target_id'];
+    $reason = trim($_POST['report_reason']);
+    $userId = $_SESSION['user_id'];
+
+    if ($type === 'video') {
+        $stmt = $conn->prepare("INSERT INTO ReportedVideo (videoId, reporterId, reason) VALUES (?, ?, ?)");
+        $stmt->bind_param("iis", $targetId, $userId, $reason);
+        $success = $stmt->execute();
+        $stmt->close();
+        echo json_encode(['success' => $success]);
+        exit;
+    } elseif ($type === 'feedback') {
+        $stmt = $conn->prepare("INSERT INTO ReportedFeedback (feedbackId, reporterId, reason) VALUES (?, ?, ?)");
+        $stmt->bind_param("iis", $targetId, $userId, $reason);
+        $success = $stmt->execute();
+        $stmt->close();
+        echo json_encode(['success' => $success]);
+        exit;
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Invalid report type']);
+        exit;
+    }
+}

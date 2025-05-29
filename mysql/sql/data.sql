@@ -11,7 +11,7 @@ CREATE TABLE User (
   email VARCHAR(255) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   profile_picture VARCHAR(255),
-  role enum('Mod','Webowner','WPmanager','user') DEFAULT 'user'
+  role enum('Mod','Webowner','WPmanager','user','banned') DEFAULT 'user'
 );
 -- =======================
 -- Groups & Resources
@@ -44,6 +44,46 @@ CREATE TABLE GroupResource (
   uploaded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (uploadedById) REFERENCES User(userId) ON DELETE CASCADE,
   FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE CASCADE
+);
+
+-- =======================
+-- Report handle
+-- =======================
+
+-- Table for reported videos
+CREATE TABLE IF NOT EXISTS ReportedVideo (
+    reportId INT AUTO_INCREMENT PRIMARY KEY,
+    videoId INT NOT NULL,
+    reporterId INT NOT NULL,
+    reason TEXT NOT NULL,
+    reportTime DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(50) DEFAULT 'pending',
+    FOREIGN KEY (videoId) REFERENCES Video(videoId) ON DELETE CASCADE,
+    FOREIGN KEY (reporterId) REFERENCES User(userId) ON DELETE CASCADE
+);
+
+-- Table for reported feedback
+CREATE TABLE IF NOT EXISTS ReportedFeedback (
+    reportId INT AUTO_INCREMENT PRIMARY KEY,
+    feedbackId INT NOT NULL,
+    reporterId INT NOT NULL,
+    reason TEXT NOT NULL,
+    reportTime DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(50) DEFAULT 'pending',
+    FOREIGN KEY (feedbackId) REFERENCES Feedback(feedbackId) ON DELETE CASCADE,
+    FOREIGN KEY (reporterId) REFERENCES User(userId) ON DELETE CASCADE
+);
+
+-- =======================
+-- User Warning Table
+-- =======================
+
+CREATE TABLE IF NOT EXISTS UserWarning (
+    warningId INT AUTO_INCREMENT PRIMARY KEY,
+    userId INT NOT NULL,
+    reason TEXT,
+    warningTime DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
 );
 
 -- =======================
@@ -156,9 +196,9 @@ CREATE TABLE SurveyAnswer (
 
 INSERT INTO User (email, name, password_hash, profile_picture, role)
 VALUES
-('alice@example.com', 'Alice', '$2y$12$9a2Jf.FsCkL9/.MW7u47tubz9xo46uHMShNuTTYFyQzwJC4x0LDvG', 'www/images/default_pic.png','user'),
-('bob@example.com', 'Bob', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'www/images/default_pic.png','user'),
-('admin@example.com', 'Admin', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'www/images/default_pic.png','Webowner');
+('alice@example.com', 'Alice', '$2y$12$9a2Jf.FsCkL9/.MW7u47tubz9xo46uHMShNuTTYFyQzwJC4x0LDvG', 'images/default_pic.png','user'),
+('bob@example.com', 'Bob', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'images/default_pic.png','user'),
+('admin@example.com', 'Admin', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'images/default_pic.png','Webowner');
 
 
 INSERT INTO Video (title, description, ownerId, video_link)
