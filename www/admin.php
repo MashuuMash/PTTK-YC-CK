@@ -326,6 +326,8 @@ switch ($section) {
             $stmt->execute();
             $stmt->close();
 
+            $_SESSION['show_warning_for_user_' . $warnUserId] = true;
+
             // Remove reported content
             if ($contentType === 'video' && isset($_POST['content_id'])) {
                 $videoId = (int)$_POST['content_id'];

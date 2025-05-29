@@ -185,17 +185,17 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
         <a class="navbar-brand" href="index.php">Video Feedback</a>
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav ms-auto">
-                <?php if (isset($_SESSION['user_id'])): ?>
-                    <li class="nav-item"><a class="nav-link" href="#">Welcome</a></li>
+                <?php if ($isLoggedIn): ?>
                     <li class="nav-item"><a class="nav-link" href="logout.php">Logout</a></li>
                     <li class="nav-item navbar-profile d-flex align-items-center">
                         <a href="/profile.php" class="nav-link p-0" title="Profile">
+                            <span class="text-white ms-2">Welcome, <?= htmlspecialchars($user['name'] ?? '') ?></span>
                             <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
                                 alt="Profile">
-                            <span class="text-white ms-2"><?= htmlspecialchars($user['name'] ?? '') ?></span>
                         </a>
                     </li>
                 <?php else: ?>
+                    <li class="nav-item"><a class="nav-link" href="#">Welcome</a></li>
                     <li class="nav-item"><a class="nav-link" href="login.php">Login</a></li>
                 <?php endif; ?>
             </ul>

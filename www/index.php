@@ -32,6 +32,50 @@ if ($isLoggedIn && isset($user['role']) && $user['role'] === 'banned') {
     header('Location: banned.php');
     exit();
 }
+
+// Fetch warning count for this user
+$stmt = $conn->prepare("SELECT COUNT(*) as warn_count FROM UserWarning WHERE userId=?");
+$stmt->bind_param("i", $userId);
+$stmt->execute();
+$stmt->bind_result($warnCount);
+$stmt->fetch();
+$stmt->close();
+
+// Show warning message if session is set
+$showWarning = $warnCount > 0;
+
+// Handle search and filter
+$search = $_GET['q'] ?? '';
+$date = $_GET['date'] ?? '';
+
+$sql = "SELECT * FROM Video WHERE 1";
+$params = [];
+$types = "";
+
+if ($search) {
+    $sql .= " AND (title LIKE ? OR description LIKE ?)";
+    $params[] = "%$search%";
+    $params[] = "%$search%";
+    $types .= "ss";
+}
+if ($date) {
+    $sql .= " AND DATE(created_at) = ?";
+    $params[] = $date;
+    $types .= "s";
+}
+$sql .= " ORDER BY created_at DESC";
+
+$stmt = $conn->prepare($sql);
+if ($params) {
+    $stmt->bind_param($types, ...$params);
+}
+$stmt->execute();
+$result = $stmt->get_result();
+$videos = [];
+while ($row = $result->fetch_assoc()) {
+    $videos[] = $row;
+}
+$stmt->close();
 ?>
 <!DOCTYPE html>
 <html>
@@ -114,37 +158,62 @@ if ($isLoggedIn && isset($user['role']) && $user['role'] === 'banned') {
         </div>
     </div>
 </nav>
-    <div id="videoContainer">Loading videos...</div>
+<form class="mb-3 mt-3" method="GET" id="searchForm">
+    <div class="input-group" style="max-width: 500px; margin: 0 auto;">
+        <input class="form-control" type="search" name="q" style="max-width: 200px; min-width: 120px;" placeholder="Enter title or keyword" aria-label="Search"
+            value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
+        <input class="form-control" type="date" name="date" style="max-width: 160px; min-width: 120px;" value="<?= htmlspecialchars($_GET['date'] ?? '') ?>">
+        <button class="btn btn-outline-success" type="submit">Search</button>
+    </div>
+</form>
+    <div id="videoContainer">
+<?php if (empty($videos)): ?>
+    <div class="alert alert-info">No videos found.</div>
+<?php else: ?>
+    <?php foreach ($videos as $video): ?>
+        <div class="video-card mb-3">
+            <h2>
+                <a href="video.php?videoId=<?= urlencode($video['videoId']) ?>" class="video-link">
+                    <?= htmlspecialchars($video['title']) ?>
+                </a>
+            </h2>
+            <video width="600" controls>
+                <source src="<?= htmlspecialchars($video['video_link']) ?>" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <p><?= htmlspecialchars($video['description']) ?></p>
+            <small>Uploaded at: <?= htmlspecialchars($video['created_at']) ?></small>
+        </div>
+    <?php endforeach; ?>
+<?php endif; ?>
+</div>
+
+    <?php if ($showWarning): ?>
+    <div id="user-warning" class="alert alert-warning alert-dismissible fade show" role="alert" style="position:fixed;top:80px;right:20px;z-index:2000;">
+        <?php
+        if ($warnCount == 1) {
+            echo '<strong>Warning:</strong> You have received a warning from the admin. Please follow the guidelines.';
+        } elseif ($warnCount == 2) {
+            echo '<strong>Final Warning:</strong> You have received a second warning. If you violate the guidelines again, your account will be banned.';
+        } elseif ($warnCount > 2) {
+            echo '<strong>Multiple Warnings:</strong> You have received multiple warnings. Your account may be banned soon.';
+        } else {
+            echo '<strong>Notice:</strong> You have a warning on your account.';
+        }
+        ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" onclick="hideUserWarning()"></button>
+    </div>
     <script>
-    fetch('get_videos.php')
-        .then(response => response.json())
-        .then(videos => {
-            const container = document.getElementById('videoContainer');
-            container.innerHTML = ''; // Clear loading text
-
-            videos.forEach(video => {
-                const div = document.createElement('div');
-                div.className = 'video-card';
-
-                div.innerHTML = `
-                    <h2><a href="video.php?videoId=${encodeURIComponent(video.videoId)}" class="video-link">${escapeHTML(video.title)}</a></h2>
-                    <video width="600" controls>
-                        <source src="${escapeHTML(video.video_link)}" type="video/mp4">
-                        Your browser does not support the video tag.
-                    </video>
-                    <p>${escapeHTML(video.description)}</p>
-                    <small>Uploaded at: ${escapeHTML(video.created_at)}</small>
-                `;
-
-                container.appendChild(div);
-            });
-        });
-
-    function escapeHTML(str) {
-        const div = document.createElement('div');
-        div.innerText = str;
-        return div.innerHTML;
+    function hideUserWarning() {
+        document.getElementById('user-warning').style.display = 'none';
+        // Optionally, send AJAX to server to clear the session variable
+        fetch('clear_warning.php');
     }
     </script>
+    <?php
+    // Optionally, unset the session variable so it only shows once per login
+    // unset($_SESSION['show_warning_for_user_' . $userId]);
+    endif;
+    ?>
 </body>
 </html>

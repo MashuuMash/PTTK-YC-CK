@@ -47,34 +47,6 @@ CREATE TABLE GroupResource (
 );
 
 -- =======================
--- Report handle
--- =======================
-
--- Table for reported videos
-CREATE TABLE IF NOT EXISTS ReportedVideo (
-    reportId INT AUTO_INCREMENT PRIMARY KEY,
-    videoId INT NOT NULL,
-    reporterId INT NOT NULL,
-    reason TEXT NOT NULL,
-    reportTime DATETIME DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(50) DEFAULT 'pending',
-    FOREIGN KEY (videoId) REFERENCES Video(videoId) ON DELETE CASCADE,
-    FOREIGN KEY (reporterId) REFERENCES User(userId) ON DELETE CASCADE
-);
-
--- Table for reported feedback
-CREATE TABLE IF NOT EXISTS ReportedFeedback (
-    reportId INT AUTO_INCREMENT PRIMARY KEY,
-    feedbackId INT NOT NULL,
-    reporterId INT NOT NULL,
-    reason TEXT NOT NULL,
-    reportTime DATETIME DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(50) DEFAULT 'pending',
-    FOREIGN KEY (feedbackId) REFERENCES Feedback(feedbackId) ON DELETE CASCADE,
-    FOREIGN KEY (reporterId) REFERENCES User(userId) ON DELETE CASCADE
-);
-
--- =======================
 -- User Warning Table
 -- =======================
 
@@ -146,6 +118,34 @@ CREATE TABLE ReportedFeedback (
   status VARCHAR(50) DEFAULT 'pending',
   FOREIGN KEY (feedbackId) REFERENCES Feedback(feedbackId) ON DELETE CASCADE,
   FOREIGN KEY (reporterId) REFERENCES User(userId) ON DELETE CASCADE
+);
+
+-- =======================
+-- Report handle
+-- =======================
+
+-- Table for reported videos
+CREATE TABLE IF NOT EXISTS ReportedVideo (
+    reportId INT AUTO_INCREMENT PRIMARY KEY,
+    videoId INT NOT NULL,
+    reporterId INT NOT NULL,
+    reason TEXT NOT NULL,
+    reportTime DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(50) DEFAULT 'pending',
+    FOREIGN KEY (videoId) REFERENCES Video(videoId) ON DELETE CASCADE,
+    FOREIGN KEY (reporterId) REFERENCES User(userId) ON DELETE CASCADE
+);
+
+-- Table for reported feedback
+CREATE TABLE IF NOT EXISTS ReportedFeedback (
+    reportId INT AUTO_INCREMENT PRIMARY KEY,
+    feedbackId INT NOT NULL,
+    reporterId INT NOT NULL,
+    reason TEXT NOT NULL,
+    reportTime DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(50) DEFAULT 'pending',
+    FOREIGN KEY (feedbackId) REFERENCES Feedback(feedbackId) ON DELETE CASCADE,
+    FOREIGN KEY (reporterId) REFERENCES User(userId) ON DELETE CASCADE
 );
 
 -- =======================

@@ -194,13 +194,24 @@ $conn->close();
             <ul class="navbar-nav ml-auto">
                 <?php if ($isLoggedIn): ?>
                     <li class="nav-item">
+                        <a class="nav-link" href="managevideo.php">Manage Videos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="group.php">Group</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="survey_user.php">Survey</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="/logout.php">Logout</a>
                     </li>
-                  <li class="nav-item navbar-profile d-flex align-items-center">
+                    <li class="nav-item navbar-profile d-flex align-items-center">
                         <a href="/profile.php" class="nav-link p-0" title="Profile">
+                            <span class="text-white ms-2">Welcome, <?= htmlspecialchars($user['name'] ?? '') ?></span>
                             <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
-                                alt="Profile">
-                            <span class="text-white ms-2"><?= htmlspecialchars($user['name'] ?? '') ?></span>
+                                alt="Profile"
+                                class="rounded-circle"
+                                style="width:32px; height:32px; object-fit:cover;">
                         </a>
                     </li>
                 <?php else: ?>
