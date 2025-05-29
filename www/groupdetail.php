@@ -8,7 +8,8 @@ if (!isset($_SESSION['user_id']))
 
 $groupId = isset($_GET['groupId']) ? (int) $_GET['groupId'] : 0;
 
-if (!$groupId) die("No group selected.");
+if (!$groupId)
+    die("No group selected.");
 
 // Get group info
 $stmt = $conn->prepare("SELECT * FROM `Group` WHERE groupId = ?");
@@ -48,7 +49,7 @@ $stmt->close();
 
 // Get miscellaneous resources for this group
 $stmt = $conn->prepare("
-    SELECT gr.*, m.miscellaneous_link
+    SELECT gr.*, m.miscellaneous_link, m.description
     FROM GroupResource gr
     LEFT JOIN miscellaneous m ON gr.resourceId = m.groupResourceId
     WHERE gr.groupId = ? AND gr.type = 'miscellaneous'
@@ -56,6 +57,13 @@ $stmt = $conn->prepare("
 $stmt->bind_param("i", $groupId);
 $stmt->execute();
 $miscResources = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+
+// Get all group resources for this group
+$stmt = $conn->prepare("SELECT * FROM GroupResource WHERE groupId = ?");
+$stmt->bind_param("i", $groupId);
+$stmt->execute();
+$allGroupResources = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
 
 $isOwner = ($_SESSION['user_id'] == $group['createdById']);
@@ -81,13 +89,15 @@ foreach ($members as $m) {
 <body>
     <div class="container mt-4">
         <h2><?= htmlspecialchars($group['name']) ?></h2>
-        <p>Created by: <?= htmlspecialchars($members[array_search($group['createdById'], array_column($members, 'userId'))]['name'] ?? 'Unknown') ?></p>
+        <p>Created by:
+            <?= htmlspecialchars($members[array_search($group['createdById'], array_column($members, 'userId'))]['name'] ?? 'Unknown') ?>
+        </p>
         <h4>Members</h4>
-        
+
         <?php if ($isOwner): ?>
             <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#manageMemberModal">
-            Manage Members
-        </button>
+                Manage Members
+            </button>
             <!-- Edit Group Button -->
             <button type="button" class="btn btn-warning ms-2" data-bs-toggle="modal" data-bs-target="#editGroupModal">
                 Edit Group
@@ -98,59 +108,68 @@ foreach ($members as $m) {
             </button>
         <?php endif; ?>
         <a href="group.php" class="btn btn-secondary mt-3">Back to Groups</a>
-        
+<ul class="list-group mb-3">
+    <?php foreach ($members as $member): ?>
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <?= htmlspecialchars($member['name']) ?>
+            <span class="badge bg-secondary"><?= htmlspecialchars($member['permission']) ?></span>
+        </li>
+    <?php endforeach; ?>
+</ul>
     </div>
 
     <!-- Edit Group Modal -->
     <?php if ($isOwner): ?>
-    <div class="modal fade" id="editGroupModal" tabindex="-1" aria-labelledby="editGroupModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <form method="POST" action="editgroup.php" class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editGroupModalLabel">Edit Group Name</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="editGroupName" class="form-label">Group Name</label>
-                        <input type="text" class="form-control" id="editGroupName" name="name" value="<?= htmlspecialchars($group['name']) ?>" required>
-                        <input type="hidden" name="groupId" value="<?= $groupId ?>">
+        <div class="modal fade" id="editGroupModal" tabindex="-1" aria-labelledby="editGroupModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <form method="POST" action="editgroup.php" class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editGroupModalLabel">Edit Group Name</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-warning">Save Changes</button>
-                </div>
-            </form>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="editGroupName" class="form-label">Group Name</label>
+                            <input type="text" class="form-control" id="editGroupName" name="name"
+                                value="<?= htmlspecialchars($group['name']) ?>" required>
+                            <input type="hidden" name="groupId" value="<?= $groupId ?>">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-warning">Save Changes</button>
+                    </div>
+                </form>
+            </div>
         </div>
-    </div>
     <?php endif; ?>
 
     <!-- Delete Group Modal -->
     <?php if ($isOwner): ?>
-    <div class="modal fade" id="deleteGroupModal" tabindex="-1" aria-labelledby="deleteGroupModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <form method="POST" action="deletegroup.php" class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="deleteGroupModalLabel">Delete Group</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="text-danger">Are you sure you want to delete this group? This action cannot be undone.</p>
-                    <input type="hidden" name="groupId" value="<?= $groupId ?>">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-danger">Delete Group</button>
-                </div>
-            </form>
+        <div class="modal fade" id="deleteGroupModal" tabindex="-1" aria-labelledby="deleteGroupModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <form method="POST" action="deletegroup.php" class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteGroupModalLabel">Delete Group</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-danger">Are you sure you want to delete this group? This action cannot be undone.</p>
+                        <input type="hidden" name="groupId" value="<?= $groupId ?>">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete Group</button>
+                    </div>
+                </form>
+            </div>
         </div>
-    </div>
     <?php endif; ?>
 
     <!-- Manage Members Modal -->
-    <div class="modal fade" id="manageMemberModal" data-group-id="<?= $groupId ?>" tabindex="-1" aria-labelledby="manageMemberModalLabel"
-        aria-hidden="true">
+    <div class="modal fade" id="manageMemberModal" data-group-id="<?= $groupId ?>" tabindex="-1"
+        aria-labelledby="manageMemberModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <form id="manageMemberForm" class="modal-content custom-modal" onsubmit="return false;">
                 <div class="modal-header">
@@ -221,7 +240,7 @@ foreach ($members as $m) {
                         </select>
                         <button class="btn btn-sm btn-danger member-remove-btn">Remove</button>
                     `;
-                } 
+                }
                 li.innerHTML = `
                     <span>
                         ${member.email} 
@@ -316,7 +335,7 @@ foreach ($members as $m) {
         // When modal opens, load members
         document.getElementById('manageMemberModal').addEventListener('show.bs.modal', fetchGroupMembers);
 
-        const ownerId = <?= (int)$group['createdById'] ?>;
+        const ownerId = <?= (int) $group['createdById'] ?>;
     </script>
 
     <div class="container mt-4">
@@ -335,11 +354,141 @@ foreach ($members as $m) {
                                     Your browser does not support the video tag.
                                 </video>
                                 <p class="mt-2"><?= nl2br(htmlspecialchars($video['description'])) ?></p>
-                                <a href="video.php?videoId=<?= $video['videoId'] ?>" class="btn btn-outline-primary btn-sm mt-2">Watch</a>
+                                <a href="video.php?videoId=<?= $video['videoId'] ?>"
+                                    class="btn btn-outline-primary btn-sm mt-2">Watch</a>
+                                <?php
+                                // Show edit/delete if owner or (user has edit in group and resource is edit)
+                                $showEditDelete = false;
+                                if ($isOwner) {
+                                    $showEditDelete = true;
+                                } else {
+                                    // Find the corresponding GroupResource for this video
+                                    $videoResourcePermission = null;
+                                    foreach ($allGroupResources as $gr) {
+                                        if (isset($video['groupResourceId']) && $video['groupResourceId'] == $gr['resourceId']) {
+                                            $videoResourcePermission = $gr['permission'];
+                                            break;
+                                        }
+                                    }
+                                    foreach ($members as $m) {
+                                        if (
+                                            $m['userId'] == $_SESSION['user_id'] &&
+                                            $m['permission'] == 'edit' &&
+                                            ($videoResourcePermission ?? '') == 'edit'
+                                        ) {
+                                            $showEditDelete = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                                ?>
+                                <?php if ($showEditDelete): ?>
+                                    <div class="mt-2">
+                                        <!-- Edit Video Modal Trigger -->
+                                        <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                                            data-bs-target="#editVideoModal<?= $video['videoId'] ?>">Edit</button>
+                                        <!-- Delete Video Modal Trigger -->
+                                        <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                                            data-bs-target="#deleteVideoModal<?= $video['videoId'] ?>">Delete</button>
+                                    </div>
+                                <?php endif; ?>
+                                <?php
+                            $videoPermission = '';
+                            if (isset($video['groupResourceId'])) {
+                                foreach ($allGroupResources as $gr) {
+                                    if ($gr['resourceId'] == $video['groupResourceId']) {
+                                        $videoPermission = $gr['permission'];
+                                        break;
+                                    }
+                                }
+                            }
+                            ?>
+                            <p class="mt-2">
+                                <span class="badge bg-secondary"><?= htmlspecialchars($videoPermission) ?></span>
+                            </p>
                             </div>
+                            
+
                             <div class="card-footer text-muted">
                                 Uploaded: <?= htmlspecialchars($video['created_at']) ?>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Edit Video Modal -->
+                    <div class="modal fade" id="editVideoModal<?= $video['videoId'] ?>" tabindex="-1"
+                        aria-labelledby="editVideoModalLabel<?= $video['videoId'] ?>" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <form id="editVideoForm<?= $video['videoId'] ?>" enctype="multipart/form-data" class="modal-content"
+                                data-action="editgroupvideo.php">
+                                <div class=" modal-header">
+                                    <h5 class="modal-title" id="editVideoModalLabel<?= $video['videoId'] ?>">Edit Video</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="videoId" value="<?= $video['videoId'] ?>">
+                                    <div class="mb-3">
+                                        <label for="editVideoTitle<?= $video['videoId'] ?>" class="form-label">Title</label>
+                                        <input type="text" class="form-control" id="editVideoTitle<?= $video['videoId'] ?>"
+                                            name="title" value="<?= htmlspecialchars($video['title']) ?>" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="editVideoDescription<?= $video['videoId'] ?>"
+                                            class="form-label">Description</label>
+                                        <textarea class="form-control" id="editVideoDescription<?= $video['videoId'] ?>"
+                                            name="description"
+                                            rows="3"><?= htmlspecialchars($video['description']) ?></textarea>
+                                    </div>
+                                    <?php
+                                    $canEditPermission = $isOwner || ($_SESSION['user_id'] == ($video['ownerId'] ?? null));
+                                    if ($canEditPermission):
+                                        ?>
+                                        <div class="mb-3">
+                                            <label for="editVideoPermission<?= $video['videoId'] ?>"
+                                                class="form-label">Permission</label>
+                                            <select class="form-select" id="editVideoPermission<?= $video['videoId'] ?>"
+                                                name="permission" required>
+                                                <option value="read" <?= ($videoPermission == 'read') ? 'selected' : '' ?>>Read Only
+                                                </option>
+                                                <option value="edit" <?= ($videoPermission == 'edit') ? 'selected' : '' ?>>Can Edit
+                                                </option>
+                                            </select>
+                                        </div>
+                                    <?php endif; ?>
+                                    <div class="mb-3">
+                                        <label for="editVideoFile<?= $video['videoId'] ?>" class="form-label">Replace File
+                                            (optional)</label>
+                                        <input type="file" class="form-control" id="editVideoFile<?= $video['videoId'] ?>"
+                                            name="video_file">
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-warning">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Delete Video Modal -->
+                    <div class="modal fade" id="deleteVideoModal<?= $video['videoId'] ?>" tabindex="-1"
+                        aria-labelledby="deleteVideoModalLabel<?= $video['videoId'] ?>" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <form id="deleteVideoForm<?= $video['videoId'] ?>" class="modal-content"
+                                data-action="deletegroupvideo.php">
+                                <div class=" modal-header">
+                                    <h5 class="modal-title" id="deleteVideoModalLabel<?= $video['videoId'] ?>">Delete Video</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="text-danger">Are you sure you want to delete this video?</p>
+                                    <input type="hidden" name="videoId" value="<?= $video['videoId'] ?>">
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -348,44 +497,49 @@ foreach ($members as $m) {
     </div>
 
     <!-- Add Resource Modal -->
-    <div class="modal fade" id="addResourceModal" tabindex="-1" aria-labelledby="addResourceModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <form method="POST" action="uploadresource.php" enctype="multipart/form-data" class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="addResourceModalLabel">Add Resource</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <div class="mb-3">
-              <label for="resourceName" class="form-label">Resource Name</label>
-              <input type="text" class="form-control" id="resourceName" name="name" required>
-            </div>
-            <div class="mb-3">
-              <label for="resourceType" class="form-label">Type</label>
-              <select class="form-select" id="resourceType" name="type" required>
-                <option value="video">Video</option>
-                <option value="miscellaneous">Miscellaneous</option>
-              </select>
-            </div>
-            <div class="mb-3">
-              <label for="resourcePermission" class="form-label">Permission</label>
-              <select class="form-select" id="resourcePermission" name="permission" required>
-                <option value="read">Read Only</option>
-                <option value="edit">Can Edit</option>
-              </select>
-            </div>
-            <div class="mb-3">
-              <label for="resourceFile" class="form-label">File</label>
-              <input type="file" class="form-control" id="resourceFile" name="resource_file" required>
-            </div>
-            <input type="hidden" name="groupId" value="<?= $groupId ?>">
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-success">Upload</button>
-          </div>
-        </form>
-      </div>
+    <div class="modal fade" id="addResourceModal" tabindex="-1" aria-labelledby="addResourceModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <form method="POST" action="uploadresource.php" enctype="multipart/form-data" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addResourceModalLabel">Add Resource</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="resourceName" class="form-label">Resource Name</label>
+                        <input type="text" class="form-control" id="resourceName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="resourceDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="resourceDescription" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="resourceType" class="form-label">Type</label>
+                        <select class="form-select" id="resourceType" name="type" required>
+                            <option value="video">Video</option>
+                            <option value="miscellaneous">Miscellaneous</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="resourcePermission" class="form-label">Permission</label>
+                        <select class="form-select" id="resourcePermission" name="permission" required>
+                            <option value="read">Read Only</option>
+                            <option value="edit">Can Edit</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="resourceFile" class="form-label">File</label>
+                        <input type="file" class="form-control" id="resourceFile" name="resource_file" required>
+                    </div>
+                    <input type="hidden" name="groupId" value="<?= $groupId ?>">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Upload</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <?php if ($userCanAddResource): ?>
@@ -403,16 +557,46 @@ foreach ($members as $m) {
                         <div class="card h-100">
                             <div class="card-body">
                                 <h5 class="card-title"><?= htmlspecialchars($res['name']) ?></h5>
+                                <p class="card-text"><?= htmlspecialchars($res['description'] ?? '') ?></p>
                                 <?php
-                                // Try to display a link to download/view the file if possible
                                 $fileUrl = isset($res['miscellaneous_link']) ? htmlspecialchars($res['miscellaneous_link']) : '';
                                 $fileName = basename($fileUrl);
                                 ?>
                                 <?php if ($fileUrl): ?>
                                     <a href="<?= $fileUrl ?>" target="_blank" class="btn btn-outline-primary btn-sm mb-2">View</a>
-    <a href="<?= $fileUrl ?>" download="<?= $fileName ?>" class="btn btn-outline-success btn-sm mb-2 ms-2">Download</a>
+                                    <a href="<?= $fileUrl ?>" download="<?= $fileName ?>"
+                                        class="btn btn-outline-success btn-sm mb-2 ms-2">Download</a>
                                 <?php else: ?>
                                     <span class="text-muted">No file available</span>
+                                <?php endif; ?>
+
+                                <?php
+                                // Show edit/delete if owner or (user has edit in group and resource is edit)
+                                $showEditDelete = false;
+                                if ($isOwner) {
+                                    $showEditDelete = true;
+                                } else {
+                                    foreach ($members as $m) {
+                                        if (
+                                            $m['userId'] == $_SESSION['user_id'] &&
+                                            $m['permission'] == 'edit' &&
+                                            ($res['permission'] ?? '') == 'edit'
+                                        ) {
+                                            $showEditDelete = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                                ?>
+                                <?php if ($showEditDelete): ?>
+                                    <div class="mt-2">
+                                        <!-- Edit Misc Modal Trigger -->
+                                        <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                                            data-bs-target="#editMiscModal<?= $res['resourceId'] ?>">Edit</button>
+                                        <!-- Delete Misc Modal Trigger -->
+                                        <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                                            data-bs-target="#deleteMiscModal<?= $res['resourceId'] ?>">Delete</button>
+                                    </div>
                                 <?php endif; ?>
                                 <p class="mt-2">
                                     <span class="badge bg-secondary"><?= htmlspecialchars($res['permission']) ?></span>
@@ -423,9 +607,130 @@ foreach ($members as $m) {
                             </div>
                         </div>
                     </div>
+
+                    <!-- Edit Miscellaneous Modal -->
+                    <div class="modal fade" id="editMiscModal<?= $res['resourceId'] ?>" tabindex="-1"
+                        aria-labelledby="editMiscModalLabel<?= $res['resourceId'] ?>" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <form id="editMiscForm<?= $res['resourceId'] ?>" enctype="multipart/form-data" class="modal-content"
+                                data-action="editmisc.php">
+                                <div class=" modal-header">
+                                    <h5 class="modal-title" id="editMiscModalLabel<?= $res['resourceId'] ?>">Edit Miscellaneous
+                                        Resource</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="resourceId" value="<?= $res['resourceId'] ?>">
+                                    <div class="mb-3">
+                                        <label for="editMiscName<?= $res['resourceId'] ?>" class="form-label">Resource
+                                            Name</label>
+                                        <input type="text" class="form-control" id="editMiscName<?= $res['resourceId'] ?>"
+                                            name="name" value="<?= htmlspecialchars($res['name']) ?>" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="editMiscDescription<?= $res['resourceId'] ?>"
+                                            class="form-label">Description</label>
+                                        <textarea class="form-control" id="editMiscDescription<?= $res['resourceId'] ?>"
+                                            name="description"
+                                            rows="3"><?= htmlspecialchars($res['description'] ?? '') ?></textarea>
+                                    </div>
+                                    <?php
+                                    $canEditPermission = $isOwner || ($_SESSION['user_id'] == ($res['ownerId'] ?? null));
+                                    if ($canEditPermission):
+                                        ?>
+                                        <div class="mb-3">
+                                            <label for="editMiscPermission<?= $res['resourceId'] ?>"
+                                                class="form-label">Permission</label>
+                                            <select class="form-select" id="editMiscPermission<?= $res['resourceId'] ?>"
+                                                name="permission" required>
+                                                <option value="read" <?= ($res['permission'] == 'read') ? 'selected' : '' ?>>Read Only
+                                                </option>
+                                                <option value="edit" <?= ($res['permission'] == 'edit') ? 'selected' : '' ?>>Can Edit
+                                                </option>
+                                            </select>
+                                        </div>
+                                    <?php endif; ?>
+                                    <div class="mb-3">
+                                        <label for="editMiscFile<?= $res['resourceId'] ?>" class="form-label">Replace File
+                                            (optional)</label>
+                                        <input type="file" class="form-control" id="editMiscFile<?= $res['resourceId'] ?>"
+                                            name="resource_file">
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-warning">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Delete Miscellaneous Modal -->
+                    <div class="modal fade" id="deleteMiscModal<?= $res['resourceId'] ?>" tabindex="-1"
+                        aria-labelledby="deleteMiscModalLabel<?= $res['resourceId'] ?>" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <form id="deleteMiscForm<?= $res['resourceId'] ?>" class="modal-content"
+                                data-action="deletemisc.php">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="deleteMiscModalLabel<?= $res['resourceId'] ?>">Delete
+                                        Miscellaneous Resource</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="text-danger">Are you sure you want to delete this resource?</p>
+                                    <input type="hidden" name="resourceId" value="<?= $res['resourceId'] ?>">
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
     </div>
+
+    <script>
+        function ajaxFormSubmit(formId) {
+            const form = document.getElementById(formId);
+            if (!form) return;
+            form.onsubmit = function (e) {
+                e.preventDefault();
+                const formData = new FormData(form);
+                const action = form.getAttribute('data-action'); // Use data-action!
+                fetch(action, {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(res => {
+                        if (res.ok) {
+                            // Close modal
+                            const modal = bootstrap.Modal.getInstance(form.closest('.modal'));
+                            if (modal) modal.hide();
+                            // Reload the page or section
+                            location.reload();
+                        } else {
+                            alert('Failed to process. Please try again.');
+                        }
+                    })
+                    .catch(() => alert('Failed to process. Please try again.'));
+            };
+        }
+
+        // Attach AJAX to all edit/delete forms for videos and misc
+        document.addEventListener('DOMContentLoaded', function () {
+            <?php foreach ($groupVideos as $video): ?>
+                ajaxFormSubmit('editVideoForm<?= $video['videoId'] ?>');
+                ajaxFormSubmit('deleteVideoForm<?= $video['videoId'] ?>');
+            <?php endforeach; ?>
+            <?php foreach ($miscResources as $res): ?>
+                ajaxFormSubmit('editMiscForm<?= $res['resourceId'] ?>');
+                ajaxFormSubmit('deleteMiscForm<?= $res['resourceId'] ?>');
+            <?php endforeach; ?>
+        });
+    </script>
 </body>
+
 </html>
