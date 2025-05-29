@@ -34,7 +34,28 @@ $stmt->execute();
 $groupVideos = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
 
+// Get current user's editable resources for this group
+$stmt = $conn->prepare("
+    SELECT gr.*
+    FROM GroupResource gr
+    JOIN GroupMember gm ON gr.groupId = gm.groupId AND gr.uploadedById = gm.userId
+    WHERE gm.userId = ? AND gr.groupId = ? AND (gm.permission = 'edit' OR gm.permission = 'owner')
+");
+$stmt->bind_param("ii", $_SESSION['user_id'], $groupId);
+$stmt->execute();
+$editableResources = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+
 $isOwner = ($_SESSION['user_id'] == $group['createdById']);
+
+// Check if user can add resource (edit or owner)
+$userCanAddResource = false;
+foreach ($members as $m) {
+    if ($m['userId'] == $_SESSION['user_id'] && ($m['permission'] == 'edit' || $m['permission'] == 'owner')) {
+        $userCanAddResource = true;
+        break;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -313,5 +334,50 @@ $isOwner = ($_SESSION['user_id'] == $group['createdById']);
             </div>
         <?php endif; ?>
     </div>
+
+    <!-- Add Resource Modal -->
+    <div class="modal fade" id="addResourceModal" tabindex="-1" aria-labelledby="addResourceModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <form method="POST" action="uploadresource.php" enctype="multipart/form-data" class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addResourceModalLabel">Add Resource</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="resourceName" class="form-label">Resource Name</label>
+              <input type="text" class="form-control" id="resourceName" name="name" required>
+            </div>
+            <div class="mb-3">
+              <label for="resourceType" class="form-label">Type</label>
+              <select class="form-select" id="resourceType" name="type" required>
+                <option value="video">Video</option>
+                <option value="sound">Sound</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="resourcePermission" class="form-label">Permission</label>
+              <select class="form-select" id="resourcePermission" name="permission" required>
+                <option value="read">Read Only</option>
+                <option value="edit">Can Edit</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="resourceFile" class="form-label">File</label>
+              <input type="file" class="form-control" id="resourceFile" name="resource_file" required>
+            </div>
+            <input type="hidden" name="groupId" value="<?= $groupId ?>">
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success">Upload</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <?php if ($userCanAddResource): ?>
+        <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addResourceModal">Add Resource</button>
+    <?php endif; ?>
 </body>
 </html>
