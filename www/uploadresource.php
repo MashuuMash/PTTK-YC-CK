@@ -41,31 +41,31 @@ if ($type === 'video') {
     $stmt->execute();
     $stmt->close();
 
-} elseif ($type === 'sound') {
+} elseif ($type === 'miscellaneous') {
     $ext = pathinfo($_FILES['resource_file']['name'], PATHINFO_EXTENSION);
-    $filename = uniqid('sound_', true) . '.' . $ext;
-    $target = __DIR__ . '/sounds/' . $filename;
+    $filename = uniqid('miscellaneous_', true) . '.' . $ext;
+    $target = __DIR__ . '/miscellaneous/' . $filename;
     move_uploaded_file($_FILES['resource_file']['tmp_name'], $target);
-    $sound_link = '/sounds/' . $filename;
-    $sound_size = $_FILES['resource_file']['size'];
+    $miscellaneous_link = '/miscellaneous/' . $filename;
+    $miscellaneous_size = $_FILES['resource_file']['size'];
 
-    // Insert into Sound
-    $stmt = $conn->prepare("INSERT INTO Sound (title, description, ownerId, sound_link, groupId, sound_size) VALUES (?, '', ?, ?, ?, ?)");
-    $stmt->bind_param("sisii", $name, $userId, $sound_link, $groupId, $sound_size);
+    // Insert into miscellaneous
+    $stmt = $conn->prepare("INSERT INTO miscellaneous (title, description, ownerId, miscellaneous_link, groupId, miscellaneous_size) VALUES (?, '', ?, ?, ?, ?)");
+    $stmt->bind_param("sisii", $name, $userId, $miscellaneous_link, $groupId, $miscellaneous_size);
     $stmt->execute();
-    $soundId = $stmt->insert_id;
+    $miscellaneousId = $stmt->insert_id;
     $stmt->close();
 
     // Insert into GroupResource
-    $stmt = $conn->prepare("INSERT INTO GroupResource (name, type, uploadedById, groupId, permission) VALUES (?, 'sound', ?, ?, ?)");
+    $stmt = $conn->prepare("INSERT INTO GroupResource (name, type, uploadedById, groupId, permission) VALUES (?, 'miscellaneous', ?, ?, ?)");
     $stmt->bind_param("siis", $name, $userId, $groupId, $permission);
     $stmt->execute();
     $resourceId = $stmt->insert_id;
     $stmt->close();
 
-    // Link Sound to GroupResource
-    $stmt = $conn->prepare("UPDATE Sound SET groupResourceId = ? WHERE soundId = ?");
-    $stmt->bind_param("ii", $resourceId, $soundId);
+    // Link miscellaneous to GroupResource
+    $stmt = $conn->prepare("UPDATE miscellaneous SET groupResourceId = ? WHERE miscellaneousId = ?");
+    $stmt->bind_param("ii", $resourceId, $miscellaneousId);
     $stmt->execute();
     $stmt->close();
 }

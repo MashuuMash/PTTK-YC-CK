@@ -70,17 +70,17 @@ CREATE TABLE Video (
   FOREIGN KEY (groupResourceId) REFERENCES GroupResource(resourceId) ON DELETE SET NULL
 );
 
-CREATE TABLE Sound (
-  soundId INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE Miscellaneous (
+  miscellaneousId INT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(255) NOT NULL,
   description TEXT,
   ownerId INT NOT NULL,
-  sound_link VARCHAR(255) DEFAULT 'www/sounds/default_sound.mp3',
+  miscellaneous_link VARCHAR(255) DEFAULT 'miscellaneous/default_sound.mp3',
   groupId INT NULL,
   groupResourceId INT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  sound_size BIGINT DEFAULT 0,
+  miscellaneous_size BIGINT DEFAULT 0,
   FOREIGN KEY (ownerId) REFERENCES User(userId) ON DELETE CASCADE,
   FOREIGN KEY (groupResourceId) REFERENCES GroupResource(resourceId) ON DELETE SET NULL
 );

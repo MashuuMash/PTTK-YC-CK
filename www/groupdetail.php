@@ -46,6 +46,18 @@ $stmt->execute();
 $editableResources = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
 
+// Get miscellaneous resources for this group
+$stmt = $conn->prepare("
+    SELECT gr.*, m.miscellaneous_link
+    FROM GroupResource gr
+    LEFT JOIN miscellaneous m ON gr.resourceId = m.groupResourceId
+    WHERE gr.groupId = ? AND gr.type = 'miscellaneous'
+");
+$stmt->bind_param("i", $groupId);
+$stmt->execute();
+$miscResources = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+
 $isOwner = ($_SESSION['user_id'] == $group['createdById']);
 
 // Check if user can add resource (edit or owner)
@@ -352,7 +364,7 @@ foreach ($members as $m) {
               <label for="resourceType" class="form-label">Type</label>
               <select class="form-select" id="resourceType" name="type" required>
                 <option value="video">Video</option>
-                <option value="sound">Sound</option>
+                <option value="miscellaneous">Miscellaneous</option>
               </select>
             </div>
             <div class="mb-3">
@@ -379,5 +391,41 @@ foreach ($members as $m) {
     <?php if ($userCanAddResource): ?>
         <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addResourceModal">Add Resource</button>
     <?php endif; ?>
+
+    <div class="container mt-4">
+        <h4 class="mt-4">Miscellaneous Resources</h4>
+        <?php if (empty($miscResources)): ?>
+            <div class="alert alert-info">No miscellaneous resources in this group.</div>
+        <?php else: ?>
+            <div class="row">
+                <?php foreach ($miscResources as $res): ?>
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title"><?= htmlspecialchars($res['name']) ?></h5>
+                                <?php
+                                // Try to display a link to download/view the file if possible
+                                $fileUrl = isset($res['miscellaneous_link']) ? htmlspecialchars($res['miscellaneous_link']) : '';
+                                $fileName = basename($fileUrl);
+                                ?>
+                                <?php if ($fileUrl): ?>
+                                    <a href="<?= $fileUrl ?>" target="_blank" class="btn btn-outline-primary btn-sm mb-2">View</a>
+    <a href="<?= $fileUrl ?>" download="<?= $fileName ?>" class="btn btn-outline-success btn-sm mb-2 ms-2">Download</a>
+                                <?php else: ?>
+                                    <span class="text-muted">No file available</span>
+                                <?php endif; ?>
+                                <p class="mt-2">
+                                    <span class="badge bg-secondary"><?= htmlspecialchars($res['permission']) ?></span>
+                                </p>
+                            </div>
+                            <div class="card-footer text-muted">
+                                Uploaded: <?= htmlspecialchars($res['uploaded_at']) ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
 </body>
 </html>
