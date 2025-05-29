@@ -14,6 +14,7 @@ if ($isLoggedIn) {
     $user = $result->fetch_assoc();
     $stmt->close();
 }
+
 // Role check
 $user = null;
 $userRole = null;
@@ -25,6 +26,11 @@ if ($isLoggedIn) {
     $user = $result->fetch_assoc();
     $userRole = $user['role'] ?? null;
     $stmt->close();
+}
+// Banned check 
+if ($isLoggedIn && isset($user['role']) && $user['role'] === 'banned') {
+    header('Location: banned.php');
+    exit();
 }
 ?>
 <!DOCTYPE html>
@@ -88,11 +94,11 @@ if ($isLoggedIn) {
                     </li>
                     <li class="nav-item navbar-profile d-flex align-items-center">
                         <a href="/profile.php" class="nav-link p-0" title="Profile">
+                            <span class="text-white ms-2">Welcome, <?= htmlspecialchars($user['name'] ?? '') ?></span>
                             <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
                                 alt="Profile"
                                 class="rounded-circle"
                                 style="width:32px; height:32px; object-fit:cover;">
-                            <span class="text-white ms-2"><?= htmlspecialchars($user['name'] ?? '') ?></span>
                         </a>
                     </li>
                 <?php else: ?>
