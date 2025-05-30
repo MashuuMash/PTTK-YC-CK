@@ -2,10 +2,30 @@
 session_start();
 require_once 'admin/db.php';
 
-// Check if user is logged in and has Mod role
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit();
+// Login check
+$isLoggedIn = isset($_SESSION['user_id']);
+$userId = $isLoggedIn ? $_SESSION['user_id'] : null;
+$user = null;
+if ($isLoggedIn) {
+    $stmt = $conn->prepare("SELECT profile_picture, name FROM User WHERE userId = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $stmt->close();
+}
+
+// Role check
+$user = null;
+$userRole = null;
+if ($isLoggedIn) {
+    $stmt = $conn->prepare("SELECT profile_picture, name, role FROM User WHERE userId = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $userRole = $user['role'] ?? null;
+    $stmt->close();
 }
 
 $userId = $_SESSION['user_id'];
@@ -214,83 +234,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['appeal_user'])) {
     <meta charset="UTF-8">
     <title>Moderator Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <style>
-        body {
-            margin: 0;
-            background: #f8f9fa;
-        }
-        .navbar {
-            background-color: #A87E62;
-            color: white;
-            padding: 15px;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-        .navbar .navbar-brand {
-            color: white;
-            font-weight: bold;
-        }
-        .navbar .nav-link {
-            color: white;
-        }
-        .sidebar {
-            height: 100vh;
-            background-color: #6a1000;
-            color: white;
-            padding: 20px;
-            position: fixed;
-            top: 60px;
-            left: 0;
-            width: 250px;
-            overflow-y: auto;
-        }
-        .sidebar a {
-            color: white;
-            text-decoration: none;
-            display: block;
-            padding: 10px 15px;
-            border-radius: 5px;
-            margin-bottom: 10px;
-        }
-        .sidebar a.active, .sidebar a:hover {
-            background-color: #5a0e00;
-        }
-        .content {
-            margin-left: 270px;
-            margin-top: 80px;
-            padding: 20px;
-        }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="web_versions/style.css">
 </head>
 <body>
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="index.php">
-                Video Feedback
-            </a>
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav ml-auto">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+        <a class="navbar-brand" href="index.php">Video Feedback</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <?php if ($isLoggedIn): ?>
                     <li class="nav-item">
-                        <span class="nav-link">Welcome, <?= htmlspecialchars($userName) ?>!</span>
+                        <a class="nav-link" href="managevideo.php">Manage Videos</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="logout.php">Logout</a>
+                        <a class="nav-link" href="group.php">Group</a>
                     </li>
-                </ul>
-            </div>
+                    <li class="nav-item">
+                        <a class="nav-link" href="survey_user.php">Survey</a>
+                    </li>
+                    <?php if ($userRole === 'Webowner'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin.php">Dashboard</a>
+                        </li>
+                    <?php endif; ?>
+                    <?php if ($userRole === 'Mod'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/moderator.php">Dashboard</a>
+                        </li>
+                    <?php endif; ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout.php">Logout</a>
+                    </li>
+                    <li class="nav-item navbar-profile d-flex align-items-center">
+                        <a href="/profile.php" class="nav-link p-0" title="Profile">
+                            <span class="text-white ms-2">Welcome, <?= htmlspecialchars($user['name'] ?? '') ?></span>
+                            <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
+                                alt="Profile" class="rounded-circle" style="width:32px; height:32px; object-fit:cover;">
+                        </a>
+                    </li>
+                <?php else: ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login.php">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/register.php">Register</a>
+                    </li>
+                <?php endif; ?>
+            </ul>
         </div>
     </nav>
 
     <!-- Sidebar -->
-    <div class="sidebar">
-        <h4>Moderator Menu</h4>
-        <a href="#" class="active">Moderating</a>
-    </div>
+    <nav class="d-none d-md-block bg-dark sidebar"
+        style="width:250px; position:fixed; top:56px; left:0; height:calc(100vh - 56px); z-index:1000;">
+        <div class="position-sticky pt-3">
+            <h4 class="text-white px-3">Moderator Menu</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active text-white bg-secondary">
+                        Moderating
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
 
     <!-- Main Content -->
     <div class="content">

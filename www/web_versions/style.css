@@ -1,22 +1,24 @@
 body {
 	background-color: whitesmoke;
 }
+
 /* 
 -- =======================
 -- Navbar CSS
 -- ======================= 
 */
-    .navbar-profile {
-        display: flex;
-        align-items: center;
-    }
-    .navbar-profile img {
-        width: 32px;
-        height: 32px;
-        object-fit: cover;
-        border-radius: 50%;
-        margin-left: 8px;
-    }
+.navbar-profile {
+	display: flex;
+	align-items: center;
+}
+
+.navbar-profile img {
+	width: 32px;
+	height: 32px;
+	object-fit: cover;
+	border-radius: 50%;
+	margin-left: 8px;
+}
 
 /* 
 -- =======================
@@ -25,33 +27,151 @@ body {
 */
 
 .sidebar {
-    background-color: rgb(255, 255, 255);
-    color: white;
-    padding: 0;
-    min-height: 100vh;
-    margin-top: 2px;
+	background-color: rgb(255, 255, 255);
+	color: white;
+	padding: 0;
+	min-height: 100vh;
+	margin-top: 2px;
 }
 
 .sidebar a {
-    color: white;
-    text-decoration: none;
-    padding: 10px 15px;
-    border: 1px solid white;
-    border-radius: 5px;
-    margin-bottom: 10px;
-    margin-right: 20px;
-    margin-left: 10px;
+	color: white;
+	text-decoration: none;
+	padding: 10px 15px;
+	border: 1px solid white;
+	border-radius: 5px;
+	margin-bottom: 10px;
+	margin-right: 20px;
+	margin-left: 10px;
 }
 
 .sidebar .nav-link.active,
 .sidebar .nav-link:hover {
-    background-color: rgb(255, 255, 255) !important;
-    color: black !important;
-    margin-right: 20px;
-    margin-left: 10px;
+	background-color: rgb(255, 255, 255) !important;
+	color: black !important;
+	margin-right: 20px;
+	margin-left: 10px;
 }
 
 .content {
-    margin-left: 270px;
-    padding: 20px;
+	margin-left: 270px;
+	padding: 20px;
+}
+
+/* 
+-- =======================
+-- Index.php CSS
+-- ======================= 
+*/
+
+.video-card {
+	border: 1px solid #ccc;
+	padding: 12px;
+	margin-bottom: 20px;
+	max-width: 640px;
+}
+
+.video-link {
+	color: blue;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* 
+-- =======================
+-- Video.php CSS
+-- ======================= 
+*/
+
+.comment {
+	display: none;
+}
+
+.comment.visible {
+	display: block;
+}
+
+#feedbackTimeline {
+	position: relative;
+	width: 100%;
+	height: 20px;
+	background: #eee;
+	border-radius: 4px;
+}
+
+.feedback-marker {
+	position: absolute;
+	top: 0;
+	width: 6px;
+	height: 100%;
+	background: red;
+	cursor: pointer;
+	border-radius: 2px;
+}
+
+#feedbackPopup {
+	position: absolute;
+	background: #fff;
+	border: 1px solid #ccc;
+	padding: 5px 10px;
+	border-radius: 4px;
+	display: none;
+	white-space: nowrap;
+	z-index: 10;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.video-page html,
+.video-page body {
+	height: 100vh;
+	margin: 0;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+.video-page .container-fluid {
+	flex: 1;
+	overflow: hidden;
+}
+
+.video-page .row {
+	height: 100%;
+	overflow: hidden;
+}
+
+.video-page .col-md-6 {
+	overflow: hidden;
+}
+
+.video-page #comments {
+	height: calc(100vh - 350px);
+	overflow-y: auto;
+}
+
+.video-page #feedbackSection {
+	display: flex;
+	flex-direction: column;
+	height: calc(100vh - 100px);
+}
+
+.video-page #feedbackForm {
+	position: sticky;
+	bottom: 0;
+	background-color: white;
+	padding-bottom: 10px;
+	z-index: 1;
+}
+
+.navbar-profile {
+	display: flex;
+	align-items: center;
+}
+
+.navbar-profile img {
+	width: 32px;
+	height: 32px;
+	object-fit: cover;
+	border-radius: 50%;
+	margin-left: 8px;
 }
