@@ -84,34 +84,8 @@ $stmt->close();
 <head>
     <meta charset="UTF-8">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="web_versions/style.css">
     <title>Video List</title>
-    <style>
-        .video-card {
-            border: 1px solid #ccc;
-            padding: 12px;
-            margin-bottom: 20px;
-            max-width: 640px;
-        }
-
-        .video-link {
-            color: blue;
-            text-decoration: underline;
-            cursor: pointer;
-        }
-
-        .navbar-profile {
-            display: flex;
-            align-items: center;
-        }
-
-        .navbar-profile img {
-            width: 32px;
-            height: 32px;
-            object-fit: cover;
-            border-radius: 50%;
-            margin-left: 8px;
-        }
-    </style>
 </head>
 
 <body>
