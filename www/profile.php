@@ -175,22 +175,8 @@ if (isset($_GET['success']) && $_GET['success'] === 'password') {
 
 $conn->close();
 ?>
-<style>
-    .navbar-profile {
-        display: flex;
-        align-items: center;
-    }
-    .navbar-profile img {
-        width: 32px;
-        height: 32px;
-        object-fit: cover;
-        border-radius: 50%;
-        margin-left: 8px;
-    }
-</style>
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <title>User Profile</title>
@@ -199,7 +185,6 @@ $conn->close();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
         <a class="navbar-brand" href="index.php">Video Feedback</a>

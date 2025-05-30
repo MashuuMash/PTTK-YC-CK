@@ -95,9 +95,7 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
     <title><?= htmlspecialchars($video['title']) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="web_versions/style.css">
-
 </head>
-
 <body class="video-page">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
         <a class="navbar-brand" href="index.php">Video Feedback</a>

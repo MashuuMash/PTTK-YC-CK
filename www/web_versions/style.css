@@ -26,14 +26,6 @@ body {
 -- ======================= 
 */
 
-.sidebar {
-	background-color: rgb(255, 255, 255);
-	color: white;
-	padding: 0;
-	min-height: 100vh;
-	margin-top: 2px;
-}
-
 .sidebar a {
 	color: white;
 	text-decoration: none;
@@ -53,11 +45,6 @@ body {
 	margin-left: 10px;
 }
 
-.content {
-	margin-left: 270px;
-	padding: 20px;
-}
-
 /* 
 -- =======================
 -- Index.php CSS
@@ -67,14 +54,17 @@ body {
 .video-card {
 	border: 1px solid #ccc;
 	padding: 12px;
-	margin-bottom: 20px;
+	margin-bottom: 30px;
 	max-width: 640px;
 }
 
-.video-link {
-	color: blue;
-	text-decoration: underline;
-	cursor: pointer;
+.video-card h2 .video-link {
+	color: black !important;
+	text-decoration: none !important;
+}
+
+.video-card h2 .video-link:hover {
+	text-decoration: underline !important;
 }
 
 /* 
@@ -163,15 +153,68 @@ body {
 	z-index: 1;
 }
 
-.navbar-profile {
+/* 
+-- =======================
+-- Document.php CSS (xài chung với video.php một số phần)
+-- ======================= 
+*/
+
+.document_page html,
+.document_page body {
+	height: 100vh;
+	margin: 0;
+	overflow: hidden;
+	/* Prevent scroll */
 	display: flex;
-	align-items: center;
+	flex-direction: column;
 }
 
-.navbar-profile img {
-	width: 32px;
-	height: 32px;
-	object-fit: cover;
-	border-radius: 50%;
-	margin-left: 8px;
+.document_page .container-fluid {
+	flex: 1;
+	overflow: hidden;
+}
+
+.document_page .row {
+	height: 100%;
+	overflow: hidden;
+}
+
+.document_page .col-md-6 {
+	overflow: hidden;
+}
+
+
+.document_page #comments {
+	height: calc(100vh - 350px);
+	/* Adjust: navbar height + form + other paddings */
+	overflow-y: auto;
+}
+
+.document_page #feedbackSection {
+	display: flex;
+	flex-direction: column;
+	height: calc(100vh - 100px);
+}
+
+.document_page #feedbackForm {
+	position: sticky;
+	bottom: 0;
+	background-color: white;
+	padding-bottom: 10px;
+	z-index: 1;
+}
+
+/* 
+-- =======================
+-- Login Page CSS
+-- ======================= 
+*/
+
+.login-wrapper {
+	max-width: 400px;
+	margin: 100px auto;
+	padding: 20px;
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }

@@ -665,39 +665,41 @@ if (isset($_GET['fetchAnswers']) && isset($_GET['questionId'])) {
             </ul>
         </div>
     </nav>
-    <!-- Sidebar -->
-    <nav class="d-none d-md-block bg-dark sidebar"
-        style="width:250px; position:fixed; top:56px; left:0; height:calc(100vh - 56px); z-index:1000;">
-        <div class="position-sticky pt-3">
-            <h4 class="text-white px-3">Admin Menu</h4>
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a class="nav-link <?= $section === 'manage_web_version' ? 'active text-white bg-secondary' : 'text-white' ?>"
-                        href="?section=manage_web_version">
-                        Manage Web Version
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $section === 'manage_survey' ? 'active text-white bg-secondary' : 'text-white' ?>"
-                        href="?section=manage_survey">
-                        Manage Survey
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $section === 'moderating' ? 'active text-white bg-secondary' : 'text-white' ?>"
-                        href="?section=moderating">
-                        Moderating
-                    </a>
-                </li>
-            </ul>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-2 bg-dark sidebar">
+                <div class="position-sticky pt-3">
+                    <h4 class="text-white px-3">Admin Menu</h4>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link <?= $section === 'manage_web_version' ? 'active text-white bg-secondary' : 'text-white' ?>"
+                                href="?section=manage_web_version">
+                                Manage Web Version
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $section === 'manage_survey' ? 'active text-white bg-secondary' : 'text-white' ?>"
+                                href="?section=manage_survey">
+                                Manage Survey
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $section === 'moderating' ? 'active text-white bg-secondary' : 'text-white' ?>"
+                                href="?section=moderating">
+                                Moderating
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="content col-9 ">
+                <?= $content ?>
+            </div>
         </div>
-    </nav>
-
-    <!-- Main Content -->
-    <div class="content">
-        <?= $content ?>
     </div>
-
     <!-- Edit Question Modal -->
     <div class="modal fade" id="editQuestionModal" tabindex="-1" aria-labelledby="editQuestionModalLabel"
         aria-hidden="true">

@@ -141,8 +141,10 @@ $stmt->close();
             </div>
         </div>
     </nav>
-    <form class="mb-3 mt-3" method="GET" id="searchForm" autocomplete="off">
-        <div class="input-group" style="max-width: 500px; margin: 0 auto;">
+    <div class="container-fluid">
+    <div class="column d-flex justify-content-center">
+    <form class="mb-5 mt-5" method="GET" id="searchForm" autocomplete="off">
+        <div class="input-group">
             <input class="form-control" type="search" name="q" id="searchInput"
                 style="max-width: 200px; min-width: 120px;" placeholder="Enter title or keyword" aria-label="Search">
             <input class="form-control" type="date" name="date" id="dateInput"
@@ -150,6 +152,8 @@ $stmt->close();
             <button class="btn btn-outline-success" type="submit">Search</button>
         </div>
     </form>
+    </div>
+    <div class="column d-flex justify-content-center">
     <div id="videoContainer">
         <?php if (empty($videos)): ?>
             <div class="alert alert-info">No videos found.</div>
@@ -171,7 +175,8 @@ $stmt->close();
             <?php endforeach; ?>
         <?php endif; ?>
     </div>
-
+    </div>
+    </div>
     <?php if ($showWarning): ?>
         <div id="user-warning" class="alert alert-warning alert-dismissible fade show" role="alert"
             style="position:fixed;top:80px;right:20px;z-index:2000;">

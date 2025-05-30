@@ -80,107 +80,10 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
     <meta charset="UTF-8" />
     <title><?= htmlspecialchars($video['title']) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .comment {
-            display: none;
-        }
-
-        .comment.visible {
-            display: block;
-        }
-
-        #feedbackTimeline {
-            position: relative;
-            width: 100%;
-            height: 20px;
-            background: #eee;
-            border-radius: 4px;
-        }
-
-        .feedback-marker {
-            position: absolute;
-            top: 0;
-            width: 6px;
-            height: 100%;
-            background: red;
-            cursor: pointer;
-            border-radius: 2px;
-        }
-
-        #feedbackPopup {
-            position: absolute;
-            background: #fff;
-            border: 1px solid #ccc;
-            padding: 5px 10px;
-            border-radius: 4px;
-            display: none;
-            white-space: nowrap;
-            z-index: 10;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-        }
-
-        html,
-        body {
-            height: 100vh;
-            margin: 0;
-            overflow: hidden;
-            /* Prevent scroll */
-            display: flex;
-            flex-direction: column;
-        }
-
-        .container-fluid {
-            flex: 1;
-            overflow: hidden;
-        }
-
-        .row {
-            height: 100%;
-            overflow: hidden;
-        }
-
-        .col-md-6 {
-            overflow: hidden;
-        }
-
-
-        #comments {
-            height: calc(100vh - 350px);
-            /* Adjust: navbar height + form + other paddings */
-            overflow-y: auto;
-        }
-
-        #feedbackSection {
-            display: flex;
-            flex-direction: column;
-            height: calc(100vh - 100px);
-        }
-
-
-        #feedbackForm {
-            position: sticky;
-            bottom: 0;
-            background-color: white;
-            padding-bottom: 10px;
-            z-index: 1;
-        }
-
-        .navbar-profile {
-            display: flex;
-            align-items: center;
-        }
-
-        .navbar-profile img {
-            width: 32px;
-            height: 32px;
-            object-fit: cover;
-            border-radius: 50%;
-            margin-left: 8px;
-        }
-    </style>
+    <link rel="stylesheet" href="web_versions/style.css">
 </head>
 
-<body>
+<body class="document_page">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
         <a class="navbar-brand" href="index.php">Video Feedback</a>
         <div class="collapse navbar-collapse">

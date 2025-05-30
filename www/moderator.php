@@ -47,9 +47,9 @@ $content = '';
 // Moderating section only
 // Handle warn/ban actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['warn_user'])) {
-    $warnUserId = (int)$_POST['user_id'];
+    $warnUserId = (int) $_POST['user_id'];
     $reason = trim($_POST['reason']);
-    $reportId = isset($_POST['report_id']) ? (int)$_POST['report_id'] : 0;
+    $reportId = isset($_POST['report_id']) ? (int) $_POST['report_id'] : 0;
     $contentType = isset($_POST['content_type']) ? $_POST['content_type'] : '';
 
     // Add warning
@@ -62,11 +62,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['warn_user'])) {
 
     // Remove reported content
     if ($contentType === 'video' && isset($_POST['content_id'])) {
-        $videoId = (int)$_POST['content_id'];
+        $videoId = (int) $_POST['content_id'];
         $conn->query("DELETE FROM Video WHERE videoId = $videoId");
         $conn->query("UPDATE ReportedVideo SET status='resolved' WHERE reportId = $reportId");
     } elseif ($contentType === 'feedback' && isset($_POST['content_id'])) {
-        $feedbackId = (int)$_POST['content_id'];
+        $feedbackId = (int) $_POST['content_id'];
         $conn->query("DELETE FROM Feedback WHERE feedbackId = $feedbackId");
         $conn->query("UPDATE ReportedFeedback SET status='resolved' WHERE reportId = $reportId");
     }
@@ -75,8 +75,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['warn_user'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ban_user'])) {
-    $banUserId = (int)$_POST['user_id'];
-    $reportId = isset($_POST['report_id']) ? (int)$_POST['report_id'] : 0;
+    $banUserId = (int) $_POST['user_id'];
+    $reportId = isset($_POST['report_id']) ? (int) $_POST['report_id'] : 0;
     $contentType = isset($_POST['content_type']) ? $_POST['content_type'] : '';
 
     // Ban user
@@ -87,11 +87,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ban_user'])) {
 
     // Remove reported content
     if ($contentType === 'video' && isset($_POST['content_id'])) {
-        $videoId = (int)$_POST['content_id'];
+        $videoId = (int) $_POST['content_id'];
         $conn->query("DELETE FROM Video WHERE videoId = $videoId");
         $conn->query("UPDATE ReportedVideo SET status='resolved' WHERE reportId = $reportId");
     } elseif ($contentType === 'feedback' && isset($_POST['content_id'])) {
-        $feedbackId = (int)$_POST['content_id'];
+        $feedbackId = (int) $_POST['content_id'];
         $conn->query("DELETE FROM Feedback WHERE feedbackId = $feedbackId");
         $conn->query("UPDATE ReportedFeedback SET status='resolved' WHERE reportId = $reportId");
     }
@@ -218,7 +218,7 @@ if ($result->num_rows > 0) {
 
 // Handle appeal action
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['appeal_user'])) {
-    $appealUserId = (int)$_POST['appeal_user_id'];
+    $appealUserId = (int) $_POST['appeal_user_id'];
     $stmt = $conn->prepare("UPDATE User SET role='User' WHERE userId=?");
     $stmt->bind_param("i", $appealUserId);
     $stmt->execute();
@@ -230,6 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['appeal_user'])) {
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Moderator Dashboard</title>
@@ -237,6 +238,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['appeal_user'])) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="web_versions/style.css">
 </head>
+
 <body>
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
@@ -286,25 +288,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['appeal_user'])) {
     </nav>
 
     <!-- Sidebar -->
-    <nav class="d-none d-md-block bg-dark sidebar"
-        style="width:250px; position:fixed; top:56px; left:0; height:calc(100vh - 56px); z-index:1000;">
-        <div class="position-sticky pt-3">
-            <h4 class="text-white px-3">Moderator Menu</h4>
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a href="#" class="nav-link active text-white bg-secondary">
-                        Moderating
-                    </a>
-                </li>
-            </ul>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-2 bg-dark sidebar">
+                <div class="position-sticky pt-3">
+                    <h4 class="text-white px-3">Moderator Menu</h4>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link active text-white bg-secondary">
+                                Moderating
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-9 content">
+                <?= $content ?>
+            </div>
         </div>
-    </nav>
-
-    <!-- Main Content -->
-    <div class="content">
-        <?= $content ?>
     </div>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

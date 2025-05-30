@@ -110,7 +110,7 @@ foreach ($members as $m) {
 </head>
 
 <body>
-     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
         <a class="navbar-brand" href="index.php">Video Feedback</a>
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav ms-auto">
@@ -130,9 +130,9 @@ foreach ($members as $m) {
                         </li>
                     <?php endif; ?>
                     <?php if ($userRole === 'Mod'): ?>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/moderator.php">Dashboard</a>
-                            </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/moderator.php">Dashboard</a>
+                        </li>
                     <?php endif; ?>
                     <li class="nav-item">
                         <a class="nav-link" href="/logout.php">Logout</a>
@@ -182,9 +182,11 @@ foreach ($members as $m) {
             <button type="button" class="btn btn-danger ms-2" data-bs-toggle="modal" data-bs-target="#deleteGroupModal">
                 Delete Group
             </button>
+            <button type="button" class="btn btn-secondary ms-2" href="group.php">
+                Back to Groups
+            </button></br>
         <?php endif; ?>
-        <a href="group.php" class="btn btn-secondary mt-3">Back to Groups</a>
-        <ul class="list-group mb-3">
+        <ul class="list-group mb-3 mt-2">
             <?php foreach ($members as $member): ?>
                 <li class="list-group-item d-flex justify-content-between align-items-center">
                     <?= htmlspecialchars($member['name']) ?>
@@ -192,6 +194,10 @@ foreach ($members as $m) {
                 </li>
             <?php endforeach; ?>
         </ul>
+        <?php if ($userCanAddResource): ?>
+            <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addResourceModal">Add
+                Resource</button>
+        <?php endif; ?>
     </div>
 
     <!-- Edit Group Modal -->
@@ -619,9 +625,6 @@ foreach ($members as $m) {
         </div>
     </div>
 
-    <?php if ($userCanAddResource): ?>
-        <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addResourceModal">Add Resource</button>
-    <?php endif; ?>
 
     <div class="container mt-4">
         <h4 class="mt-4">Miscellaneous Resources</h4>
@@ -769,7 +772,7 @@ foreach ($members as $m) {
         <?php endif; ?>
     </div>
 
-    
+
 </body>
 
 </html>
