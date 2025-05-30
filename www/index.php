@@ -27,6 +27,7 @@ if ($isLoggedIn) {
     $userRole = $user['role'] ?? null;
     $stmt->close();
 }
+
 // Banned check 
 if ($isLoggedIn && isset($user['role']) && $user['role'] === 'banned') {
     header('Location: banned.php');
@@ -136,6 +137,11 @@ $stmt->close();
                         <?php if ($userRole === 'Webowner'): ?>
                             <li class="nav-item">
                                 <a class="nav-link" href="/admin.php">Dashboard</a>
+                            </li>
+                        <?php endif; ?>
+                        <?php if ($userRole === 'Mod'): ?>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/moderator.php">Dashboard</a>
                             </li>
                         <?php endif; ?>
                         <li class="nav-item">

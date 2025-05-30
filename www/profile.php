@@ -2,14 +2,32 @@
 session_start();
 require_once 'admin/db.php';
 
+// Login check
 $isLoggedIn = isset($_SESSION['user_id']);
 $userId = $isLoggedIn ? $_SESSION['user_id'] : null;
-
-// Check if user is logged in
-if (!$isLoggedIn) {
-    header('Location: login.php');
-    exit();
+$user = null;
+if ($isLoggedIn) {
+    $stmt = $conn->prepare("SELECT profile_picture, name FROM User WHERE userId = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $stmt->close();
 }
+
+// Role check
+$user = null;
+$userRole = null;
+if ($isLoggedIn) {
+    $stmt = $conn->prepare("SELECT profile_picture, name, role FROM User WHERE userId = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $userRole = $user['role'] ?? null;
+    $stmt->close();
+}
+
 
 $message = '';
 
@@ -176,22 +194,17 @@ $conn->close();
 <head>
     <meta charset="UTF-8">
     <title>User Profile</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <a class="navbar-brand" href="/index.php">Video Feedback</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
-            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ml-auto">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+        <a class="navbar-brand" href="index.php">Video Feedback</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
                 <?php if ($isLoggedIn): ?>
                     <li class="nav-item">
                         <a class="nav-link" href="managevideo.php">Manage Videos</a>
@@ -202,6 +215,16 @@ $conn->close();
                     <li class="nav-item">
                         <a class="nav-link" href="survey_user.php">Survey</a>
                     </li>
+                    <?php if ($userRole === 'Webowner'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin.php">Dashboard</a>
+                        </li>
+                    <?php endif; ?>
+                    <?php if ($userRole === 'Mod'): ?>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/moderator.php">Dashboard</a>
+                            </li>
+                    <?php endif; ?>
                     <li class="nav-item">
                         <a class="nav-link" href="/logout.php">Logout</a>
                     </li>
@@ -209,9 +232,7 @@ $conn->close();
                         <a href="/profile.php" class="nav-link p-0" title="Profile">
                             <span class="text-white ms-2">Welcome, <?= htmlspecialchars($user['name'] ?? '') ?></span>
                             <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
-                                alt="Profile"
-                                class="rounded-circle"
-                                style="width:32px; height:32px; object-fit:cover;">
+                                alt="Profile" class="rounded-circle" style="width:32px; height:32px; object-fit:cover;">
                         </a>
                     </li>
                 <?php else: ?>
@@ -229,7 +250,10 @@ $conn->close();
         <h2>User Profile</h2>
 
         <?php if ($message): ?>
-            <div class="alert alert-<?= htmlspecialchars($message_type) ?>"><?= htmlspecialchars($message) ?></div>
+            <div class="alert alert-<?= htmlspecialchars($message_type) ?> alert-dismissible fade show" role="alert">
+                <?= htmlspecialchars($message) ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
         <?php endif; ?>
 
         <div class="section-box">
@@ -253,33 +277,33 @@ $conn->close();
                 <h4 id="edit_profile">Edit Profile</h4>
                 <form method="POST">
                     <input type="hidden" name="action" value="update_profile">
-                    <div class="form-group">
-                        <label for="name">Display Name</label>
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Display Name</label>
                         <input type="text" name="name" id="name" class="form-control"
                             value="<?= htmlspecialchars($user['name']) ?>" required>
                     </div>
-                    <div class="form-group">
-                        <label for="email">Email Address</label>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
                         <input type="email" name="email" id="email" class="form-control"
                             value="<?= htmlspecialchars($user['email']) ?>" required>
                     </div>
-                    <div class="form-group form-check">
+                    <div class="form-check mb-3">
                         <input type="checkbox" class="form-check-input" id="changePasswordCheck">
                         <label class="form-check-label" for="changePasswordCheck">Change Password</label>
                     </div>
                     <div id="passwordFields" style="display:none;">
-                        <div class="form-group">
-                            <label for="current_password">Current Password</label>
+                        <div class="mb-3">
+                            <label for="current_password" class="form-label">Current Password</label>
                             <input type="password" name="current_password" id="current_password" class="form-control"
                                 autocomplete="current-password">
                         </div>
-                        <div class="form-group">
-                            <label for="new_password">New Password</label>
+                        <div class="mb-3">
+                            <label for="new_password" class="form-label">New Password</label>
                             <input type="password" name="new_password" id="new_password" class="form-control"
                                 autocomplete="new-password">
                         </div>
-                        <div class="form-group">
-                            <label for="confirm_new_password">Confirm New Password</label>
+                        <div class="mb-3">
+                            <label for="confirm_new_password" class="form-label">Confirm New Password</label>
                             <input type="password" name="confirm_new_password" id="confirm_new_password"
                                 class="form-control" autocomplete="new-password">
                         </div>
@@ -289,21 +313,19 @@ $conn->close();
             </div>
         </div>
     </div>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <script src="/main.js"></script>
+    <!-- Bootstrap 5 JS (no jQuery needed) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Show/hide password fields
-        $('#changePasswordCheck').on('change', function () {
-            $('#passwordFields').toggle(this.checked);
+        document.getElementById('changePasswordCheck').addEventListener('change', function () {
+            document.getElementById('passwordFields').style.display = this.checked ? '' : 'none';
         });
         // Profile picture click
-        $('#profilePic').on('click', function () {
-            $('#profilePicInput').click();
+        document.getElementById('profilePic').addEventListener('click', function () {
+            document.getElementById('profilePicInput').click();
         });
-        $('#profilePicInput').on('change', function () {
-            $('#profilePicForm').submit();
+        document.getElementById('profilePicInput').addEventListener('change', function () {
+            document.getElementById('profilePicForm').submit();
         });
     </script>
 </body>

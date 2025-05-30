@@ -3,9 +3,30 @@ session_start();
 require_once 'admin/db.php';
 
 // Check if user is logged in and has Webowner role
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit();
+// Login check
+$isLoggedIn = isset($_SESSION['user_id']);
+$userId = $isLoggedIn ? $_SESSION['user_id'] : null;
+$user = null;
+if ($isLoggedIn) {
+    $stmt = $conn->prepare("SELECT profile_picture, name FROM User WHERE userId = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $stmt->close();
+}
+
+// Role check
+$user = null;
+$userRole = null;
+if ($isLoggedIn) {
+    $stmt = $conn->prepare("SELECT profile_picture, name, role FROM User WHERE userId = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $userRole = $user['role'] ?? null;
+    $stmt->close();
 }
 
 $userId = $_SESSION['user_id'];
@@ -29,7 +50,7 @@ $content = '';
 
 // Handle delete survey FIRST
 if (isset($_GET['deleteSurvey'])) {
-    $deleteId = (int)$_GET['deleteSurvey'];
+    $deleteId = (int) $_GET['deleteSurvey'];
     $stmt = $conn->prepare("DELETE FROM Survey WHERE surveyId = ?");
     $stmt->bind_param("i", $deleteId);
     $stmt->execute();
@@ -39,7 +60,7 @@ if (isset($_GET['deleteSurvey'])) {
     header("Location: admin.php?section=manage_survey&deleted=1");
     exit();
 }
- // Handle survey creation
+// Handle survey creation
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_survey'])) {
     $title = trim($_POST['survey_title']);
     $desc = trim($_POST['survey_description']);
@@ -61,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_survey'])) {
 }
 // Handle edit survey (show form)
 if (isset($_GET['surveyId'])) {
-    $editId = (int)$_GET['surveyId'];
+    $editId = (int) $_GET['surveyId'];
     $stmt = $conn->prepare("SELECT * FROM Survey WHERE surveyId = ?");
     $stmt->bind_param("i", $editId);
     $stmt->execute();
@@ -80,7 +101,8 @@ switch ($section) {
                 $description = trim($_POST['description']);
 
                 $targetDir = __DIR__ . '/web_versions/';
-                if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
+                if (!is_dir($targetDir))
+                    mkdir($targetDir, 0777, true);
                 $targetPath = $targetDir . $fileName;
 
                 if (move_uploaded_file($fileTmp, $targetPath)) {
@@ -98,11 +120,11 @@ switch ($section) {
 
         // Handle rollback
         if (isset($_POST['rollback_version'])) {
-            $versionId = (int)$_POST['version_id'];
+            $versionId = (int) $_POST['version_id'];
             $versionLabel = $_POST['version_label'];
             // Find the file (for demo, just show a message)
             // In real use, you would extract/copy the files from web_versions/ to your live frontend folder
-            $content .= '<div class="alert alert-warning">Rollback to '. $versionLabel . ' version ID: ' . $versionId . '</div>';
+            $content .= '<div class="alert alert-warning">Rollback to ' . $versionLabel . ' version ID: ' . $versionId . '</div>';
         }
 
         // List versions
@@ -194,7 +216,7 @@ switch ($section) {
         }
         // Handle edit survey (show form)
         if (isset($_GET['surveyId'])) {
-            $editId = (int)$_GET['surveyId'];
+            $editId = (int) $_GET['surveyId'];
             $stmt = $conn->prepare("SELECT * FROM Survey WHERE surveyId = ?");
             $stmt->bind_param("i", $editId);
             $stmt->execute();
@@ -202,8 +224,8 @@ switch ($section) {
             $survey = $result->fetch_assoc();
             $stmt->close();
 
-        if ($survey) {
-            $content .= '
+            if ($survey) {
+                $content .= '
             <h2>Edit Survey</h2>
             <form method="POST" class="mb-4">
                 <input type="hidden" name="edit_survey_id" value="' . $survey['surveyId'] . '">
@@ -227,8 +249,8 @@ switch ($section) {
             </form>
             ';
 
-            // Add Question Form
-            $content .= '
+                // Add Question Form
+                $content .= '
             <h4>Add Question</h4>
             <form method="POST">
                 <input type="hidden" name="surveyId" value="' . $survey['surveyId'] . '">
@@ -239,25 +261,25 @@ switch ($section) {
             </form>
             ';
 
-            // Handle add question
-            if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_question'])) {
-                $surveyId = (int)$_POST['surveyId'];
-                $questionText = trim($_POST['question_text']);
-                $stmt = $conn->prepare("INSERT INTO SurveyQuestion (surveyId, question_text) VALUES (?, ?)");
-                $stmt->bind_param("is", $surveyId, $questionText);
-                $stmt->execute();
-                $stmt->close();
-                header("Location: admin.php?section=manage_survey&surveyId=$surveyId");
-                exit();
-            }
+                // Handle add question
+                if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_question'])) {
+                    $surveyId = (int) $_POST['surveyId'];
+                    $questionText = trim($_POST['question_text']);
+                    $stmt = $conn->prepare("INSERT INTO SurveyQuestion (surveyId, question_text) VALUES (?, ?)");
+                    $stmt->bind_param("is", $surveyId, $questionText);
+                    $stmt->execute();
+                    $stmt->close();
+                    header("Location: admin.php?section=manage_survey&surveyId=$surveyId");
+                    exit();
+                }
 
-            // List questions
-            $qResult = $conn->query("SELECT * FROM SurveyQuestion WHERE surveyId = " . (int)$survey['surveyId']);
-            $content .= '<h5>Questions</h5><ul class="list-group">';
-            while ($q = $qResult->fetch_assoc()) {
-                $content .= '<li class="list-group-item d-flex justify-content-between align-items-center">'
-                    . htmlspecialchars($q['question_text'])
-                    . '<span>
+                // List questions
+                $qResult = $conn->query("SELECT * FROM SurveyQuestion WHERE surveyId = " . (int) $survey['surveyId']);
+                $content .= '<h5>Questions</h5><ul class="list-group">';
+                while ($q = $qResult->fetch_assoc()) {
+                    $content .= '<li class="list-group-item d-flex justify-content-between align-items-center">'
+                        . htmlspecialchars($q['question_text'])
+                        . '<span>
                         <a href="#"
    class="btn btn-sm btn-secondary view-answers-btn"
    data-question-id="' . $q['questionId'] . '"
@@ -271,28 +293,28 @@ switch ($section) {
 >Edit</a>
                         <a href="admin.php?section=manage_survey&surveyId=' . $survey['surveyId'] . '&deleteQuestion=' . $q['questionId'] . '" class="btn btn-sm btn-danger" onclick="return confirm(\'Delete this question?\')">Remove</a>
                     </span></li>';
+                }
+                $content .= '</ul>';
             }
-            $content .= '</ul>';
-        }
         }
         // Handle update survey (process form)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_survey'])) {
-            $editId = (int)$_POST['edit_survey_id'];
+            $editId = (int) $_POST['edit_survey_id'];
             $title = trim($_POST['survey_title']);
             $desc = trim($_POST['survey_description']);
             $start = $_POST['start_date'];
             $end = $_POST['end_date'];
 
-        if ($end < $start) {
-            $content .= '<div class="alert alert-danger">End date cannot be before start date.</div>';
-        } else {
-            $stmt = $conn->prepare("UPDATE Survey SET title=?, description=?, start_date=?, end_date=? WHERE surveyId=?");
-            $stmt->bind_param("ssssi", $title, $desc, $start, $end, $editId);
-            $stmt->execute();
-            $stmt->close();
-            header("Location: admin.php?section=manage_survey&surveyId=" . $editId . "&updated=1");
-            exit();
-        }
+            if ($end < $start) {
+                $content .= '<div class="alert alert-danger">End date cannot be before start date.</div>';
+            } else {
+                $stmt = $conn->prepare("UPDATE Survey SET title=?, description=?, start_date=?, end_date=? WHERE surveyId=?");
+                $stmt->bind_param("ssssi", $title, $desc, $start, $end, $editId);
+                $stmt->execute();
+                $stmt->close();
+                header("Location: admin.php?section=manage_survey&surveyId=" . $editId . "&updated=1");
+                exit();
+            }
         }
         // List Surveys
         $surveys = [];
@@ -315,9 +337,9 @@ switch ($section) {
     case 'moderating':
         // Handle warn/ban actions
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['warn_user'])) {
-            $warnUserId = (int)$_POST['user_id'];
+            $warnUserId = (int) $_POST['user_id'];
             $reason = trim($_POST['reason']);
-            $reportId = isset($_POST['report_id']) ? (int)$_POST['report_id'] : 0;
+            $reportId = isset($_POST['report_id']) ? (int) $_POST['report_id'] : 0;
             $contentType = isset($_POST['content_type']) ? $_POST['content_type'] : '';
 
             // Add warning
@@ -330,11 +352,11 @@ switch ($section) {
 
             // Remove reported content
             if ($contentType === 'video' && isset($_POST['content_id'])) {
-                $videoId = (int)$_POST['content_id'];
+                $videoId = (int) $_POST['content_id'];
                 $conn->query("DELETE FROM Video WHERE videoId = $videoId");
                 $conn->query("UPDATE ReportedVideo SET status='resolved' WHERE reportId = $reportId");
             } elseif ($contentType === 'feedback' && isset($_POST['content_id'])) {
-                $feedbackId = (int)$_POST['content_id'];
+                $feedbackId = (int) $_POST['content_id'];
                 $conn->query("DELETE FROM Feedback WHERE feedbackId = $feedbackId");
                 $conn->query("UPDATE ReportedFeedback SET status='resolved' WHERE reportId = $reportId");
             }
@@ -343,8 +365,8 @@ switch ($section) {
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ban_user'])) {
-            $banUserId = (int)$_POST['user_id'];
-            $reportId = isset($_POST['report_id']) ? (int)$_POST['report_id'] : 0;
+            $banUserId = (int) $_POST['user_id'];
+            $reportId = isset($_POST['report_id']) ? (int) $_POST['report_id'] : 0;
             $contentType = isset($_POST['content_type']) ? $_POST['content_type'] : '';
 
             // Ban user
@@ -355,11 +377,11 @@ switch ($section) {
 
             // Remove reported content
             if ($contentType === 'video' && isset($_POST['content_id'])) {
-                $videoId = (int)$_POST['content_id'];
+                $videoId = (int) $_POST['content_id'];
                 $conn->query("DELETE FROM Video WHERE videoId = $videoId");
                 $conn->query("UPDATE ReportedVideo SET status='resolved' WHERE reportId = $reportId");
             } elseif ($contentType === 'feedback' && isset($_POST['content_id'])) {
-                $feedbackId = (int)$_POST['content_id'];
+                $feedbackId = (int) $_POST['content_id'];
                 $conn->query("DELETE FROM Feedback WHERE feedbackId = $feedbackId");
                 $conn->query("UPDATE ReportedFeedback SET status='resolved' WHERE reportId = $reportId");
             }
@@ -486,7 +508,7 @@ switch ($section) {
 
         // Handle appeal action
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['appeal_user'])) {
-            $appealUserId = (int)$_POST['appeal_user_id'];
+            $appealUserId = (int) $_POST['appeal_user_id'];
             $stmt = $conn->prepare("UPDATE User SET role='User' WHERE userId=?");
             $stmt->bind_param("i", $appealUserId);
             $stmt->execute();
@@ -507,20 +529,20 @@ switch ($section) {
 
 // Handle delete question
 if (isset($_GET['deleteQuestion'])) {
-    $deleteId = (int)$_GET['deleteQuestion'];
+    $deleteId = (int) $_GET['deleteQuestion'];
     $stmt = $conn->prepare("DELETE FROM SurveyQuestion WHERE questionId = ?");
     $stmt->bind_param("i", $deleteId);
     $stmt->execute();
     $stmt->close();
     // Redirect to avoid resubmission
-    $surveyId = isset($_GET['surveyId']) ? (int)$_GET['surveyId'] : 0;
+    $surveyId = isset($_GET['surveyId']) ? (int) $_GET['surveyId'] : 0;
     header("Location: admin.php?section=manage_survey&surveyId=$surveyId&deletedQuestion=1");
     exit();
 }
 
 // Handle edit question (show form)
 if (isset($_GET['editQuestion'])) {
-    $editQId = (int)$_GET['editQuestion'];
+    $editQId = (int) $_GET['editQuestion'];
     $stmt = $conn->prepare("SELECT * FROM SurveyQuestion WHERE questionId = ?");
     $stmt->bind_param("i", $editQId);
     $stmt->execute();
@@ -543,20 +565,20 @@ if (isset($_GET['editQuestion'])) {
 
 // Handle update question (process form)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_question'])) {
-    $editQId = (int)$_POST['edit_question_id'];
+    $editQId = (int) $_POST['edit_question_id'];
     $editQText = trim($_POST['edit_question_text']);
     $stmt = $conn->prepare("UPDATE SurveyQuestion SET question_text=? WHERE questionId=?");
     $stmt->bind_param("si", $editQText, $editQId);
     $stmt->execute();
     $stmt->close();
-    $surveyId = isset($_GET['surveyId']) ? (int)$_GET['surveyId'] : 0;
+    $surveyId = isset($_GET['surveyId']) ? (int) $_GET['surveyId'] : 0;
     header("Location: admin.php?section=manage_survey&surveyId=$surveyId&updatedQuestion=1");
     exit();
 }
 
 // Handle view answers
 if (isset($_GET['viewAnswers'])) {
-    $questionId = (int)$_GET['viewAnswers'];
+    $questionId = (int) $_GET['viewAnswers'];
     $stmt = $conn->prepare("SELECT a.*, u.name FROM SurveyAnswer a JOIN User u ON a.userId = u.userId WHERE a.questionId = ?");
     $stmt->bind_param("i", $questionId);
     $stmt->execute();
@@ -572,7 +594,7 @@ if (isset($_GET['viewAnswers'])) {
 // Fetch answers for a question (AJAX)
 if (isset($_GET['fetchAnswers']) && isset($_GET['questionId'])) {
     header('Content-Type: application/json');
-    $questionId = (int)$_GET['questionId'];
+    $questionId = (int) $_GET['questionId'];
     $stmt = $conn->prepare("SELECT a.answer_text, u.name FROM SurveyAnswer a JOIN User u ON a.userId = u.userId WHERE a.questionId = ?");
     $stmt->bind_param("i", $questionId);
     $stmt->execute();
@@ -588,89 +610,88 @@ if (isset($_GET['fetchAnswers']) && isset($_GET['questionId'])) {
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Admin Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <style>
-        body {
-            margin: 0;
-            background: #f8f9fa;
-        }
-        .navbar {
-            background-color: #A87E62;
-            color: white;
-            padding: 15px;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-        .navbar .navbar-brand {
-            color: white;
-            font-weight: bold;
-        }
-        .navbar .nav-link {
-            color: white;
-        }
-        .sidebar {
-            height: 100vh;
-            background-color: #6a1000;
-            color: white;
-            padding: 20px;
-            position: fixed;
-            top: 60px;
-            left: 0;
-            width: 250px;
-            overflow-y: auto;
-        }
-        .sidebar a {
-            color: white;
-            text-decoration: none;
-            display: block;
-            padding: 10px 15px;
-            border-radius: 5px;
-            margin-bottom: 10px;
-        }
-        .sidebar a.active, .sidebar a:hover {
-            background-color: #5a0e00;
-        }
-        .content {
-            margin-left: 270px;
-            margin-top: 80px;
-            padding: 20px;
-        }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="web_versions/style.css">
 </head>
+
 <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="index.php">
-                Video Feedback
-            </a>
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav ml-auto">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+        <a class="navbar-brand" href="index.php">Video Feedback</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <?php if ($isLoggedIn): ?>
                     <li class="nav-item">
-                        <span class="nav-link">Welcome, <?= htmlspecialchars($userName) ?>!</span>
+                        <a class="nav-link" href="managevideo.php">Manage Videos</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="logout.php">Logout</a>
+                        <a class="nav-link" href="group.php">Group</a>
                     </li>
-                </ul>
-            </div>
+                    <li class="nav-item">
+                        <a class="nav-link" href="survey_user.php">Survey</a>
+                    </li>
+                    <?php if ($userRole === 'Webowner'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin.php">Dashboard</a>
+                        </li>
+                    <?php endif; ?>
+                    <?php if ($userRole === 'Mod'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/moderator.php">Dashboard</a>
+                        </li>
+                    <?php endif; ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout.php">Logout</a>
+                    </li>
+                    <li class="nav-item navbar-profile d-flex align-items-center">
+                        <a href="/profile.php" class="nav-link p-0" title="Profile">
+                            <span class="text-white ms-2">Welcome, <?= htmlspecialchars($user['name'] ?? '') ?></span>
+                            <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
+                                alt="Profile" class="rounded-circle" style="width:32px; height:32px; object-fit:cover;">
+                        </a>
+                    </li>
+                <?php else: ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login.php">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/register.php">Register</a>
+                    </li>
+                <?php endif; ?>
+            </ul>
         </div>
     </nav>
-
     <!-- Sidebar -->
-    <div class="sidebar">
-        <h4>Admin Menu</h4>
-        <a href="?section=manage_web_version" class="<?= $section === 'manage_web_version' ? 'active' : '' ?>">Manage Web Version</a>
-        <a href="?section=manage_survey" class="<?= $section === 'manage_survey' ? 'active' : '' ?>">Manage Survey</a>
-        <a href="?section=moderating" class="<?= $section === 'moderating' ? 'active' : '' ?>">Moderating</a>
-    </div>
+    <nav class="d-none d-md-block bg-dark sidebar"
+        style="width:250px; position:fixed; top:56px; left:0; height:calc(100vh - 56px); z-index:1000;">
+        <div class="position-sticky pt-3">
+            <h4 class="text-white px-3">Admin Menu</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link <?= $section === 'manage_web_version' ? 'active text-white bg-secondary' : 'text-white' ?>"
+                        href="?section=manage_web_version">
+                        Manage Web Version
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= $section === 'manage_survey' ? 'active text-white bg-secondary' : 'text-white' ?>"
+                        href="?section=manage_survey">
+                        Manage Survey
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= $section === 'moderating' ? 'active text-white bg-secondary' : 'text-white' ?>"
+                        href="?section=moderating">
+                        Moderating
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
 
     <!-- Main Content -->
     <div class="content">
@@ -678,77 +699,81 @@ if (isset($_GET['fetchAnswers']) && isset($_GET['questionId'])) {
     </div>
 
     <!-- Edit Question Modal -->
-<div class="modal fade" id="editQuestionModal" tabindex="-1" aria-labelledby="editQuestionModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <form method="POST" id="editQuestionForm">
-        <div class="modal-header">
-          <h5 class="modal-title" id="editQuestionModalLabel">Edit Question</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div class="modal fade" id="editQuestionModal" tabindex="-1" aria-labelledby="editQuestionModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" id="editQuestionForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editQuestionModalLabel">Edit Question</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="edit_question_id" id="edit_question_id">
+                        <div class="mb-2">
+                            <input type="text" name="edit_question_text" id="edit_question_text" class="form-control"
+                                required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" name="update_question" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
         </div>
-        <div class="modal-body">
-          <input type="hidden" name="edit_question_id" id="edit_question_id">
-          <div class="mb-2">
-            <input type="text" name="edit_question_text" id="edit_question_text" class="form-control" required>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" name="update_question" class="btn btn-primary">Save Changes</button>
-        </div>
-      </form>
     </div>
-  </div>
-</div>
 
-<!-- View Answers Modal -->
-<div class="modal fade" id="viewAnswersModal" tabindex="-1" aria-labelledby="viewAnswersModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="viewAnswersModalLabel">User Answers</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body" id="answers_list">
-        <!-- Answers will be loaded here -->
-      </div>
+    <!-- View Answers Modal -->
+    <div class="modal fade" id="viewAnswersModal" tabindex="-1" aria-labelledby="viewAnswersModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="viewAnswersModalLabel">User Answers</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="answers_list">
+                    <!-- Answers will be loaded here -->
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.edit-question-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            document.getElementById('edit_question_id').value = this.dataset.id;
-            document.getElementById('edit_question_text').value = this.dataset.text;
-        });
-    });
-
-    document.querySelectorAll('.view-answers-btn').forEach(function(btn) {
-        btn.addEventListener('click', function(e) {
-            e.preventDefault();
-            var questionId = this.dataset.questionId;
-            fetch('admin.php?fetchAnswers=1&questionId=' + questionId)
-                .then(response => response.json())
-                .then(data => {
-                    let html = '<ul class="list-group">';
-                    if (data.length === 0) {
-                        html += '<li class="list-group-item">No answers yet.</li>';
-                    } else {
-                        data.forEach(function(ans) {
-                            html += '<li class="list-group-item"><strong>' + ans.name + ':</strong> ' + ans.answer_text + '</li>';
-                        });
-                    }
-                    html += '</ul>';
-                    document.getElementById('answers_list').innerHTML = html;
-                    var modal = new bootstrap.Modal(document.getElementById('viewAnswersModal'));
-                    modal.show();
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.edit-question-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('edit_question_id').value = this.dataset.id;
+                    document.getElementById('edit_question_text').value = this.dataset.text;
                 });
+            });
+
+            document.querySelectorAll('.view-answers-btn').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var questionId = this.dataset.questionId;
+                    fetch('admin.php?fetchAnswers=1&questionId=' + questionId)
+                        .then(response => response.json())
+                        .then(data => {
+                            let html = '<ul class="list-group">';
+                            if (data.length === 0) {
+                                html += '<li class="list-group-item">No answers yet.</li>';
+                            } else {
+                                data.forEach(function (ans) {
+                                    html += '<li class="list-group-item"><strong>' + ans.name + ':</strong> ' + ans.answer_text + '</li>';
+                                });
+                            }
+                            html += '</ul>';
+                            document.getElementById('answers_list').innerHTML = html;
+                            var modal = new bootstrap.Modal(document.getElementById('viewAnswersModal'));
+                            modal.show();
+                        });
+                });
+            });
         });
-    });
-});
-</script>
+    </script>
 </body>
+
 </html>

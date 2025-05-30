@@ -2,10 +2,31 @@
 session_start();
 require_once 'admin/db.php';
 
-if (!isset($_SESSION['user_id']))
-  die("Not logged in");
+// Login check
+$isLoggedIn = isset($_SESSION['user_id']);
+$userId = $isLoggedIn ? $_SESSION['user_id'] : null;
+$user = null;
+if ($isLoggedIn) {
+    $stmt = $conn->prepare("SELECT profile_picture, name FROM User WHERE userId = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $stmt->close();
+}
 
-$userId = $_SESSION['user_id'];
+// Role check
+$user = null;
+$userRole = null;
+if ($isLoggedIn) {
+    $stmt = $conn->prepare("SELECT profile_picture, name, role FROM User WHERE userId = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $userRole = $user['role'] ?? null;
+    $stmt->close();
+}
 
 // Fetch videos owned by current user
 $stmt = $conn->prepare("SELECT * FROM Video WHERE ownerId = ?");
@@ -122,6 +143,51 @@ if ($totalMB > 0) {
 </head>
 
 <body>
+     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+        <a class="navbar-brand" href="index.php">Video Feedback</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <?php if ($isLoggedIn): ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="managevideo.php">Manage Videos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="group.php">Group</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="survey_user.php">Survey</a>
+                    </li>
+                    <?php if ($userRole === 'Webowner'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin.php">Dashboard</a>
+                        </li>
+                    <?php endif; ?>
+                    <?php if ($userRole === 'Mod'): ?>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/moderator.php">Dashboard</a>
+                            </li>
+                    <?php endif; ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout.php">Logout</a>
+                    </li>
+                    <li class="nav-item navbar-profile d-flex align-items-center">
+                        <a href="/profile.php" class="nav-link p-0" title="Profile">
+                            <span class="text-white ms-2">Welcome, <?= htmlspecialchars($user['name'] ?? '') ?></span>
+                            <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
+                                alt="Profile" class="rounded-circle" style="width:32px; height:32px; object-fit:cover;">
+                        </a>
+                    </li>
+                <?php else: ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/login.php">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/register.php">Register</a>
+                    </li>
+                <?php endif; ?>
+            </ul>
+        </div>
+    </nav>
   <div class="container mt-4">
     <h2>Your Videos</h2>
     <?php if (!empty($_SESSION['upload_error'])): ?>
