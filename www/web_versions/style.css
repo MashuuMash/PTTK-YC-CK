@@ -306,81 +306,24 @@ body {
 .group-container {
     max-width: 950px;
     margin: 0 auto;
-    padding: 40px 16px 32px 16px;
+    padding: 120px 16px 32px 16px; /* Increased top padding for more space from navbar */
 }
 
 .group-header {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 2rem;
-    flex-wrap: wrap;
-    gap: 1rem;
+    flex-direction: column;      /* Stack vertically */
+    align-items: center;         /* Center horizontally */
+    justify-content: center;
+    gap: 1.2rem;                 /* Space between heading and button */
+    margin-bottom: 3.5rem;
+    text-align: center;
 }
 
 .group-header h2 {
-    font-weight: 700;
-    font-size: 2.1rem;
+    font-weight: 800;
+    font-size: 2.7rem;
     color: #1e293b;
-    margin: 0;
-}
-
-.group-header .btn-primary {
-    font-size: 1.1rem;
-    padding: 0.6rem 1.5rem;
-    border-radius: 0.7rem;
-}
-
-.group-card-link {
-    text-decoration: none;
-    color: inherit;
-    transition: box-shadow 0.18s, transform 0.18s;
-    display: block;
-    height: 100%;
-}
-
-.group-card-link:hover .card,
-.group-card-link:focus .card {
-    box-shadow: 0 8px 32px rgba(37,99,235,0.13), 0 1.5px 8px rgba(0,0,0,0.06);
-    transform: translateY(-2px) scale(1.02);
-    border-color: #2563eb;
-}
-
-.group-card {
-    border-radius: 1.1rem;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-    border: 1.5px solid #e5e7eb;
-    transition: box-shadow 0.18s, border-color 0.18s, transform 0.18s;
-    height: 100%;
-    background: #fff;
-}
-
-.group-card .card-body {
-    padding: 1.3rem 1.2rem 1.1rem 1.2rem;
-}
-
-.group-card .card-title {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #1e293b;
-    margin-bottom: 0.7rem;
-}
-
-.group-card .badge {
-    font-size: 0.95rem;
-    vertical-align: middle;
-}
-
-.group-card .card-text {
-    color: #64748b;
-    font-size: 1.05rem;
-}
-
-@media (max-width: 767.98px) {
-    .group-container {
-        padding: 18px 2vw;
-    }
-    .group-header h2 {
-        font-size: 1.4rem;
-    }
+    margin-bottom: 0;
+    letter-spacing: -1px;
+    text-align: center;
 }
