@@ -82,6 +82,11 @@ CREATE TABLE Video (
   FOREIGN KEY (groupResourceId) REFERENCES GroupResource(resourceId) ON DELETE SET NULL
 );
 
+CREATE TABLE Document (
+  documentId INT PRIMARY KEY,
+  content MEDIUMTEXT NOT NULL,
+  FOREIGN KEY (documentId) REFERENCES Video(videoId) ON DELETE CASCADE
+);
 CREATE TABLE Miscellaneous (
   miscellaneousId INT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(255) NOT NULL,

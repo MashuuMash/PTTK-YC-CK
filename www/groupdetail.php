@@ -362,8 +362,9 @@ foreach ($members as $m) {
                                     Your browser does not support the video tag.
                                 </video>
                                 <p class="mt-2"><?= nl2br(htmlspecialchars($video['description'])) ?></p>
-                                <a href="video.php?videoId=<?= $video['videoId'] ?>"
-                                    class="btn btn-outline-primary btn-sm mt-2">Watch</a>
+
+                                <a href="document.php?videoId=<?= $video['videoId'] ?>"
+                                    class="btn btn-outline-primary btn-sm mt-2">Workspace</a>
                                 <?php
                                 // Show edit/delete if owner or (user has edit in group and resource is edit)
                                 $showEditDelete = false;
@@ -700,46 +701,7 @@ foreach ($members as $m) {
         <?php endif; ?>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        function ajaxFormSubmit(formId) {
-            const form = document.getElementById(formId);
-            if (!form) return;
-            form.onsubmit = function (e) {
-                e.preventDefault();
-                const formData = new FormData(form);
-                const action = form.getAttribute('data-action'); // Use data-action!
-                fetch(action, {
-                    method: 'POST',
-                    body: formData
-                })
-                    .then(res => {
-                        if (res.ok) {
-                            // Close modal
-                            const modal = bootstrap.Modal.getInstance(form.closest('.modal'));
-                            if (modal) modal.hide();
-                            // Reload the page or section
-                            location.reload();
-                        } else {
-                            alert('Failed to process. Please try again.');
-                        }
-                    })
-                    .catch(() => alert('Failed to process. Please try again.'));
-            };
-        }
-
-        // Attach AJAX to all edit/delete forms for videos and misc
-        document.addEventListener('DOMContentLoaded', function () {
-            <?php foreach ($groupVideos as $video): ?>
-                ajaxFormSubmit('editVideoForm<?= $video['videoId'] ?>');
-                ajaxFormSubmit('deleteVideoForm<?= $video['videoId'] ?>');
-            <?php endforeach; ?>
-            <?php foreach ($miscResources as $res): ?>
-                ajaxFormSubmit('editMiscForm<?= $res['resourceId'] ?>');
-                ajaxFormSubmit('deleteMiscForm<?= $res['resourceId'] ?>');
-            <?php endforeach; ?>
-        });
-    </script>
+    
 </body>
 
 </html>
