@@ -84,8 +84,10 @@ CREATE TABLE Video (
 
 CREATE TABLE Document (
   documentId INT PRIMARY KEY,
+  groupId INT NOT NULL,
   content MEDIUMTEXT NOT NULL,
-  FOREIGN KEY (documentId) REFERENCES Video(videoId) ON DELETE CASCADE
+  FOREIGN KEY (documentId) REFERENCES Video(videoId) ON DELETE CASCADE,
+  FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE CASCADE
 );
 CREATE TABLE Miscellaneous (
   miscellaneousId INT AUTO_INCREMENT PRIMARY KEY,
@@ -153,6 +155,13 @@ CREATE TABLE IF NOT EXISTS ReportedFeedback (
     FOREIGN KEY (reporterId) REFERENCES User(userId) ON DELETE CASCADE
 );
 
+CREATE TABLE ReportedUser (
+    reportId INT AUTO_INCREMENT PRIMARY KEY,
+    userId INT NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
+);
 -- =======================
 -- Manage version
 -- =======================

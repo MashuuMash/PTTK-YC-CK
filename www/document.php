@@ -54,7 +54,7 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
             echo '<button type="button" class="btn btn-sm btn-outline-secondary me-1 edit-btn"
                     data-id="' . $fb['feedbackId'] . '"
                     data-content="' . htmlspecialchars($fb['content'], ENT_QUOTES) . '"
-                    data-timestamp="' . (int)$fb['timestampInVideo'] . '">
+                    data-timestamp="' . (int) $fb['timestampInVideo'] . '">
                     Edit
                   </button>';
             echo '<form method="POST" action="delete_feedback.php" style="display:inline;" onsubmit="return confirm(\'Delete this comment?\');">';
@@ -70,6 +70,28 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
         echo '</div>';
         echo '</div></div>';
     }
+}
+$groupId = isset($video['groupId']) ? (int)$video['groupId'] : 0;
+$stmt = $conn->prepare("SELECT u.userId, u.name, u.email, gm.permission FROM GroupMember gm JOIN User u ON gm.userId = u.userId WHERE gm.groupId = ?");
+$stmt->bind_param("i", $groupId);
+$stmt->execute();
+$members = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+
+
+// Define $isGroupMember
+$isGroupMember = false;
+foreach ($members as $m) {
+    if ($m['userId'] == $_SESSION['user_id']) {
+        $isGroupMember = true;
+        break;
+    }
+}
+require_once 'illegalaccess.php';
+if (!$isGroupMember) {
+    report_illegal_access($conn, $userId, $user['name'] ?? 'Unknown', 'group.php', 'Group ID: ' . $groupId);
+    header('Location: index.php');
+    exit();
 }
 ?>
 
@@ -108,6 +130,12 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
     <div class="container-fluid mt-3">
         <div class="row">
 
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="groupdetail.php?groupId=<?= $groupId ?>" class="btn btn-outline-secondary btn-sm">
+            &larr; Back to Group
+        </a>
+    </div>
+
             <!-- Main content (video + timeline + description) -->
             <div class="col-md-6">
                 <h3><?= htmlspecialchars($video['title']) ?></h3>
@@ -126,7 +154,8 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
                 <div id="feedbackPopup"></div>
 
                 <p class="mt-3"><?= nl2br(htmlspecialchars($video['description'])) ?></p>
-                <button class="btn btn-warning report-btn" data-type="video" data-id="<?= $videoId ?>">Report Video</button>
+                <button class="btn btn-warning report-btn" data-type="video" data-id="<?= $videoId ?>">Report
+                    Video</button>
             </div>
 
             <!-- Feedback Section -->
@@ -163,7 +192,8 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
 
                 <div id="liveDocumentSection" style="display: none; height:100%;">
                     <h5>Live Document</h5>
-                    <textarea id="liveDoc" class="form-control" style="height:300px; min-height:200px; resize:vertical;"></textarea>
+                    <textarea id="liveDoc" class="form-control"
+                        style="height:300px; min-height:200px; resize:vertical;"></textarea>
                     <div class="small text-muted mt-2" id="liveDocStatus"></div>
                 </div>
             </div>
@@ -173,27 +203,27 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
 
     <!-- Report Modal -->
     <div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <form method="POST" id="reportForm">
-            <div class="modal-header">
-              <h5 class="modal-title" id="reportModalLabel">Report</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" id="reportForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="reportModalLabel">Report</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="report_type" id="report_type">
+                        <input type="hidden" name="target_id" id="target_id">
+                        <div class="mb-2">
+                            <label for="report_reason">Reason</label>
+                            <textarea name="report_reason" id="report_reason" class="form-control" required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-danger">Submit Report</button>
+                    </div>
+                </form>
             </div>
-            <div class="modal-body">
-              <input type="hidden" name="report_type" id="report_type">
-              <input type="hidden" name="target_id" id="target_id">
-              <div class="mb-2">
-                <label for="report_reason">Reason</label>
-                <textarea name="report_reason" id="report_reason" class="form-control" required></textarea>
-              </div>
-            </div>
-            <div class="modal-footer">
-              <button type="submit" class="btn btn-danger">Submit Report</button>
-            </div>
-          </form>
         </div>
-      </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -306,25 +336,25 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
                 method: 'POST',
                 body: formData
             })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert('Report submitted successfully.');
-                    const modalEl = document.getElementById('reportModal');
-                    const reportModal = bootstrap.Modal.getInstance(modalEl);
-                    if (reportModal) reportModal.hide();
-                } else {
-                    alert('Error submitting report: ' + data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error submitting report. Please try again later.');
-            });
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Report submitted successfully.');
+                        const modalEl = document.getElementById('reportModal');
+                        const reportModal = bootstrap.Modal.getInstance(modalEl);
+                        if (reportModal) reportModal.hide();
+                    } else {
+                        alert('Error submitting report: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error submitting report. Please try again later.');
+                });
         });
 
         document.querySelectorAll('.report-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function () {
                 document.getElementById('report_type').value = this.dataset.type; // 'video' or 'feedback'
                 document.getElementById('target_id').value = this.dataset.id;
                 document.getElementById('report_reason').value = '';
@@ -334,7 +364,7 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
         });
 
         // Tab switching
-        document.getElementById('showDocumentBtn').addEventListener('click', function() {
+        document.getElementById('showDocumentBtn').addEventListener('click', function () {
             document.getElementById('feedbackSection').style.display = 'none';
             document.getElementById('liveDocumentSection').style.display = 'block';
 
@@ -342,7 +372,7 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
             loadLiveDocument();
         });
 
-        document.getElementById('showFeedbackBtn').addEventListener('click', function() {
+        document.getElementById('showFeedbackBtn').addEventListener('click', function () {
             document.getElementById('liveDocumentSection').style.display = 'none';
             document.getElementById('feedbackSection').style.display = 'block';
         });
@@ -369,78 +399,78 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
         }
     </script>
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
-<script>
-document.getElementById('showFeedbackBtn').onclick = function() {
-    this.classList.add('active');
-    document.getElementById('showDocumentBtn').classList.remove('active');
-    document.getElementById('feedbackSection').style.display = 'block';
-    document.getElementById('liveDocumentSection').style.display = 'none';
-};
-document.getElementById('showDocumentBtn').onclick = function() {
-    this.classList.add('active');
-    document.getElementById('showFeedbackBtn').classList.remove('active');
-    document.getElementById('feedbackSection').style.display = 'none';
-    document.getElementById('liveDocumentSection').style.display = 'block';
-};
+    <script>
+        document.getElementById('showFeedbackBtn').onclick = function () {
+            this.classList.add('active');
+            document.getElementById('showDocumentBtn').classList.remove('active');
+            document.getElementById('feedbackSection').style.display = 'block';
+            document.getElementById('liveDocumentSection').style.display = 'none';
+        };
+        document.getElementById('showDocumentBtn').onclick = function () {
+            this.classList.add('active');
+            document.getElementById('showFeedbackBtn').classList.remove('active');
+            document.getElementById('feedbackSection').style.display = 'none';
+            document.getElementById('liveDocumentSection').style.display = 'block';
+        };
 
-// --- Live Document with Socket.IO ---
-const videoId = <?= (int)$videoId ?>;
-const socket = io('http://localhost:3000');
-const liveDoc = document.getElementById('liveDoc');
-const status = document.getElementById('liveDocStatus');
-let typingTimeout = null;
-let isLocalChange = false;
+        // --- Live Document with Socket.IO ---
+        const videoId = <?= (int) $videoId ?>;
+        const socket = io('http://localhost:3000');
+        const liveDoc = document.getElementById('liveDoc');
+        const status = document.getElementById('liveDocStatus');
+        let typingTimeout = null;
+        let isLocalChange = false;
 
-socket.on('connect', () => {
-    socket.emit('joinNote', 'video_' + videoId);
-    status.textContent = 'Connected';
-});
-
-socket.on('disconnect', () => {
-    status.textContent = 'Disconnected';
-});
-
-// Receive updates from others
-socket.on('noteUpdated', data => {
-    if (data.noteId === 'video_' + videoId && !isLocalChange) {
-        liveDoc.value = data.content;
-        status.textContent = 'Updated by another user';
-    }
-});
-
-// Send updates on change
-liveDoc.addEventListener('input', () => {
-    isLocalChange = true;
-    socket.emit('editNote', {
-        noteId: 'video_' + videoId,
-        changes: { content: liveDoc.value }
-    });
-    status.textContent = 'You are editing...';
-
-    // Save to database via AJAX
-    clearTimeout(typingTimeout);
-    typingTimeout = setTimeout(() => {
-        // Save to DB using savedocument.php
-        fetch('savedocument.php', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-            body: 'videoId=' + encodeURIComponent(videoId) + '&content=' + encodeURIComponent(liveDoc.value)
-        })
-        .then(res => res.text())
-        .then(txt => {
-            status.textContent = (txt.trim() === 'OK') ? 'All changes saved' : 'Save failed';
-        })
-        .catch(() => {
-            status.textContent = 'Save failed';
+        socket.on('connect', () => {
+            socket.emit('joinNote', 'video_' + videoId);
+            status.textContent = 'Connected';
         });
 
-        isLocalChange = false;
-    }, 1000);
-});
+        socket.on('disconnect', () => {
+            status.textContent = 'Disconnected';
+        });
 
-// Optionally: Load initial content from server via AJAX
-// fetch('get_document.php?videoId=' + videoId).then(r=>r.text()).then(txt=>liveDoc.value=txt);
-</script>
+        // Receive updates from others
+        socket.on('noteUpdated', data => {
+            if (data.noteId === 'video_' + videoId && !isLocalChange) {
+                liveDoc.value = data.content;
+                status.textContent = 'Updated by another user';
+            }
+        });
+
+        // Send updates on change
+        liveDoc.addEventListener('input', () => {
+            isLocalChange = true;
+            socket.emit('editNote', {
+                noteId: 'video_' + videoId,
+                changes: { content: liveDoc.value }
+            });
+            status.textContent = 'You are editing...';
+
+            // Save to database via AJAX
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                // Save to DB using savedocument.php
+                fetch('savedocument.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'videoId=' + encodeURIComponent(videoId) + '&content=' + encodeURIComponent(liveDoc.value)
+                })
+                    .then(res => res.text())
+                    .then(txt => {
+                        status.textContent = (txt.trim() === 'OK') ? 'All changes saved' : 'Save failed';
+                    })
+                    .catch(() => {
+                        status.textContent = 'Save failed';
+                    });
+
+                isLocalChange = false;
+            }, 1000);
+        });
+
+        // Optionally: Load initial content from server via AJAX
+        // fetch('get_document.php?videoId=' + videoId).then(r=>r.text()).then(txt=>liveDoc.value=txt);
+    </script>
 </body>
 
 </html>
@@ -449,7 +479,7 @@ liveDoc.addEventListener('input', () => {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['report_type'])) {
     header('Content-Type: application/json');
     $type = $_POST['report_type'];
-    $targetId = (int)$_POST['target_id'];
+    $targetId = (int) $_POST['target_id'];
     $reason = trim($_POST['report_reason']);
     $userId = $_SESSION['user_id'];
 
