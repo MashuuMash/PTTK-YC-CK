@@ -125,8 +125,12 @@ if ($totalMB > 0) {
   <div class="container mt-4">
     <h2>Your Videos</h2>
     <?php if (!empty($_SESSION['upload_error'])): ?>
-      <div class="alert alert-danger"><?= $_SESSION['upload_error'];
-      unset($_SESSION['upload_error']); ?></div>
+      <div class="alert alert-danger alert-dismissible fade show"
+           role="alert"
+           style="position: fixed; top: 30px; left: 50%; transform: translateX(-50%); z-index: 1050; min-width: 320px; max-width: 90vw;">
+        <?= $_SESSION['upload_error']; unset($_SESSION['upload_error']); ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
     <?php endif; ?>
     <div class="mb-3">
       <strong>Total data usage:</strong>

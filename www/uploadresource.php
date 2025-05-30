@@ -14,6 +14,55 @@ if (!$name || !$type || !$groupId || !isset($_FILES['resource_file'])) die("Inva
 
 $permission = $_POST['permission'] ?? 'edit';
 
+// Calculate total group usage (videos + miscellaneous)
+$stmt = $conn->prepare("SELECT COALESCE(SUM(video_size),0) FROM Video WHERE groupId = ?");
+$stmt->bind_param("i", $groupId);
+$stmt->execute();
+$stmt->bind_result($groupVideoBytes);
+$stmt->fetch();
+$stmt->close();
+
+$stmt = $conn->prepare("SELECT COALESCE(SUM(miscellaneous_size),0) FROM Miscellaneous WHERE groupId = ?");
+$stmt->bind_param("i", $groupId);
+$stmt->execute();
+$stmt->bind_result($groupMiscBytes);
+$stmt->fetch();
+$stmt->close();
+
+$upload_size = $_FILES['resource_file']['size'];
+$groupTotalBytes = $groupVideoBytes + $groupMiscBytes + $upload_size;
+$groupLimitBytes = 10 * 1048576; // 10 MB
+
+if ($groupTotalBytes > $groupLimitBytes) {
+    $_SESSION['upload_error'] = "Upload failed: This group's total resource usage exceeds 10MB. The file was not saved.";
+    header("Location: groupdetail.php?groupId=$groupId");
+    exit;
+}
+
+// Check personal usage (videos + miscellaneous)
+$stmt = $conn->prepare("SELECT COALESCE(SUM(video_size),0) FROM Video WHERE ownerId = ?");
+$stmt->bind_param("i", $userId);
+$stmt->execute();
+$stmt->bind_result($userVideoBytes);
+$stmt->fetch();
+$stmt->close();
+
+$stmt = $conn->prepare("SELECT COALESCE(SUM(miscellaneous_size),0) FROM Miscellaneous WHERE ownerId = ?");
+$stmt->bind_param("i", $userId);
+$stmt->execute();
+$stmt->bind_result($userMiscBytes);
+$stmt->fetch();
+$stmt->close();
+
+$personalTotalBytes = $userVideoBytes + $userMiscBytes + $upload_size;
+$personalLimitBytes = 10 * 1048576; // 10 MB
+
+if ($personalTotalBytes > $personalLimitBytes) {
+    $_SESSION['upload_error'] = "Upload failed: Your total data usage exceeds limit. The file was not saved.";
+    header("Location: groupdetail.php?groupId=$groupId");
+    exit;
+}
+
 if ($type === 'video') {
     $ext = pathinfo($_FILES['resource_file']['name'], PATHINFO_EXTENSION);
     $filename = uniqid('video_', true) . '.' . $ext;

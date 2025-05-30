@@ -88,6 +88,14 @@ foreach ($members as $m) {
 
 <body>
     <div class="container mt-4">
+        <?php if (!empty($_SESSION['upload_error'])): ?>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert"
+                style="position: fixed; top: 30px; left: 50%; transform: translateX(-50%); z-index: 1050; min-width: 320px; max-width: 90vw;">
+                <?= $_SESSION['upload_error'];
+                unset($_SESSION['upload_error']); ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
         <h2><?= htmlspecialchars($group['name']) ?></h2>
         <p>Created by:
             <?= htmlspecialchars($members[array_search($group['createdById'], array_column($members, 'userId'))]['name'] ?? 'Unknown') ?>
@@ -108,14 +116,14 @@ foreach ($members as $m) {
             </button>
         <?php endif; ?>
         <a href="group.php" class="btn btn-secondary mt-3">Back to Groups</a>
-<ul class="list-group mb-3">
-    <?php foreach ($members as $member): ?>
-        <li class="list-group-item d-flex justify-content-between align-items-center">
-            <?= htmlspecialchars($member['name']) ?>
-            <span class="badge bg-secondary"><?= htmlspecialchars($member['permission']) ?></span>
-        </li>
-    <?php endforeach; ?>
-</ul>
+        <ul class="list-group mb-3">
+            <?php foreach ($members as $member): ?>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <?= htmlspecialchars($member['name']) ?>
+                    <span class="badge bg-secondary"><?= htmlspecialchars($member['permission']) ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
     </div>
 
     <!-- Edit Group Modal -->
@@ -393,21 +401,21 @@ foreach ($members as $m) {
                                     </div>
                                 <?php endif; ?>
                                 <?php
-                            $videoPermission = '';
-                            if (isset($video['groupResourceId'])) {
-                                foreach ($allGroupResources as $gr) {
-                                    if ($gr['resourceId'] == $video['groupResourceId']) {
-                                        $videoPermission = $gr['permission'];
-                                        break;
+                                $videoPermission = '';
+                                if (isset($video['groupResourceId'])) {
+                                    foreach ($allGroupResources as $gr) {
+                                        if ($gr['resourceId'] == $video['groupResourceId']) {
+                                            $videoPermission = $gr['permission'];
+                                            break;
+                                        }
                                     }
                                 }
-                            }
-                            ?>
-                            <p class="mt-2">
-                                <span class="badge bg-secondary"><?= htmlspecialchars($videoPermission) ?></span>
-                            </p>
+                                ?>
+                                <p class="mt-2">
+                                    <span class="badge bg-secondary"><?= htmlspecialchars($videoPermission) ?></span>
+                                </p>
                             </div>
-                            
+
 
                             <div class="card-footer text-muted">
                                 Uploaded: <?= htmlspecialchars($video['created_at']) ?>
@@ -692,6 +700,7 @@ foreach ($members as $m) {
         <?php endif; ?>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         function ajaxFormSubmit(formId) {
             const form = document.getElementById(formId);
