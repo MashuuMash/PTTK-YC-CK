@@ -232,72 +232,77 @@ $conn->close();
         </div>
     </nav>
     <div class="container mt-5" id="uniq_profile2">
-        <h2>User Profile</h2>
-
-        <?php if ($message): ?>
-            <div class="alert alert-<?= htmlspecialchars($message_type) ?> alert-dismissible fade show" role="alert">
-                <?= htmlspecialchars($message) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        <?php endif; ?>
-
-        <div class="section-box">
-            <h4>Profile</h4>
-            <div style="position: relative; display: inline-block;">
-                <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
-                    alt="Profile Picture" id="profilePic" class="rounded-circle border"
-                    style="width: 120px; height: 120px; object-fit: cover; cursor: pointer;"
-                    title="Click to change profile picture">
-                <form id="profilePicForm" method="POST" enctype="multipart/form-data" style="display: none;">
-                    <input type="file" name="profile_picture" id="profilePicInput" accept="image/*">
-                    <input type="hidden" name="action" value="update_profile_pic">
-                </form>
+    <div class="row justify-content-center">
+        <!-- Profile Card -->
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div style="position: relative; display: inline-block;">
+                        <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
+                            alt="Profile Picture" id="profilePic" class="rounded-circle border mb-3"
+                            style="width: 120px; height: 120px; object-fit: cover; cursor: pointer;"
+                            title="Click to change profile picture">                      
+                        <form id="profilePicForm" method="POST" enctype="multipart/form-data" style="display: none;">
+                            <input type="file" name="profile_picture" id="profilePicInput" accept="image/*">
+                            <input type="hidden" name="action" value="update_profile_pic">
+                        </form>
+                    </div>
+                    <h4 class="mt-2"><?= htmlspecialchars($user['name']) ?></h4>
+                    <p class="mb-1"><strong>Email:</strong> <?= htmlspecialchars($user['email']) ?></p>
+                </div>
             </div>
         </div>
-        <p><strong>Name:</strong> <?= htmlspecialchars($user['name']) ?></p>
-        <p><strong>Email:</strong> <?= htmlspecialchars($user['email']) ?></p>
-        
-        <div class="container mt-5" id="uniq_profile1">
-            <div class="section-box">
-                <h4 id="edit_profile">Edit Profile</h4>
-                <form method="POST">
-                    <input type="hidden" name="action" value="update_profile">
-                    <div class="mb-3">
-                        <label for="name" class="form-label">Display Name</label>
-                        <input type="text" name="name" id="name" class="form-control"
-                            value="<?= htmlspecialchars($user['name']) ?>" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email Address</label>
-                        <input type="email" name="email" id="email" class="form-control"
-                            value="<?= htmlspecialchars($user['email']) ?>" required>
-                    </div>
-                    <div class="form-check mb-3">
-                        <input type="checkbox" class="form-check-input" id="changePasswordCheck">
-                        <label class="form-check-label" for="changePasswordCheck">Change Password</label>
-                    </div>
-                    <div id="passwordFields" style="display:none;">
+        <!-- Edit Profile Card -->
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 id="edit_profile" class="mb-3">Edit Profile</h4>
+                    <?php if ($message): ?>
+                        <div class="alert alert-<?= htmlspecialchars($message_type) ?> alert-dismissible fade show" role="alert">
+                            <?= htmlspecialchars($message) ?>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    <?php endif; ?>
+                    <form method="POST">
+                        <input type="hidden" name="action" value="update_profile">
                         <div class="mb-3">
-                            <label for="current_password" class="form-label">Current Password</label>
-                            <input type="password" name="current_password" id="current_password" class="form-control"
-                                autocomplete="current-password">
+                            <label for="name" class="form-label">Display Name</label>
+                            <input type="text" name="name" id="name" class="form-control"
+                                value="<?= htmlspecialchars($user['name']) ?>" required>
                         </div>
                         <div class="mb-3">
-                            <label for="new_password" class="form-label">New Password</label>
-                            <input type="password" name="new_password" id="new_password" class="form-control"
-                                autocomplete="new-password">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" name="email" id="email" class="form-control"
+                                value="<?= htmlspecialchars($user['email']) ?>" required>
                         </div>
-                        <div class="mb-3">
-                            <label for="confirm_new_password" class="form-label">Confirm New Password</label>
-                            <input type="password" name="confirm_new_password" id="confirm_new_password"
-                                class="form-control" autocomplete="new-password">
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="changePasswordCheck">
+                            <label class="form-check-label" for="changePasswordCheck">Change Password</label>
                         </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Update Profile</button>
-                </form>
+                        <div id="passwordFields" style="display:none;">
+                            <div class="mb-3">
+                                <label for="current_password" class="form-label">Current Password</label>
+                                <input type="password" name="current_password" id="current_password" class="form-control"
+                                    autocomplete="current-password">
+                            </div>
+                            <div class="mb-3">
+                                <label for="new_password" class="form-label">New Password</label>
+                                <input type="password" name="new_password" id="new_password" class="form-control"
+                                    autocomplete="new-password">
+                            </div>
+                            <div class="mb-3">
+                                <label for="confirm_new_password" class="form-label">Confirm New Password</label>
+                                <input type="password" name="confirm_new_password" id="confirm_new_password"
+                                    class="form-control" autocomplete="new-password">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Profile</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
+</div>
     <!-- Bootstrap 5 JS (no jQuery needed) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>

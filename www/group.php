@@ -98,24 +98,23 @@ $stmt->close();
             </ul>
         </div>
     </nav>
-<div class="container mt-4">
-    <h2>Your Groups</h2>
-    <div class="mb-3">
-        <!-- Button trigger modal -->
+<div class="group-container">
+    <div class="group-header flex-column align-items-center text-center mb-5">
+        <h2 class="mb-3">Your Groups</h2>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createGroupModal">
             Create Group
         </button>
     </div>
-    <div class="row">
+    <div class="row justify-content-center">
         <?php if (empty($groups)): ?>
             <div class="col-12">
-                <div class="alert alert-info">You are not a member of any groups.</div>
+                <div class="alert alert-info text-center">You are not a member of any groups.</div>
             </div>
         <?php else: ?>
             <?php foreach ($groups as $group): ?>
-                <div class="col-md-4 mb-3">
-                    <a href="groupdetail.php?groupId=<?= $group['groupId'] ?>" style="text-decoration: none; color: inherit;">
-                        <div class="card h-100">
+                <div class="col-md-4 mb-4 d-flex">
+                    <a href="groupdetail.php?groupId=<?= $group['groupId'] ?>" class="group-card-link w-100 h-100">
+                        <div class="card group-card h-100">
                             <div class="card-body">
                                 <h5 class="card-title">
                                     <?= htmlspecialchars($group['name']) ?>
