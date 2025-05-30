@@ -29,6 +29,13 @@ if ($isLoggedIn) {
     $stmt->close();
 }
 
+require_once 'illegalaccess.php';
+if (!$user || $user['role'] !== 'Webowner') {
+    report_illegal_access($conn, $userId, $user['name'] ?? 'Unknown', 'admin.php');
+    header('Location: login.php');
+    exit();
+}
+
 $userId = $_SESSION['user_id'];
 $stmt = $conn->prepare("SELECT name, role FROM User WHERE userId = ?");
 $stmt->bind_param("i", $userId);

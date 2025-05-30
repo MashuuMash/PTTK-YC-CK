@@ -99,6 +99,27 @@ foreach ($members as $m) {
         break;
     }
 }
+
+$stmt = $conn->prepare("SELECT u.userId, u.name, u.email, gm.permission FROM GroupMember gm JOIN User u ON gm.userId = u.userId WHERE gm.groupId = ?");
+$stmt->bind_param("i", $groupId);
+$stmt->execute();
+$members = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+
+// Define $isGroupMember
+$isGroupMember = false;
+foreach ($members as $m) {
+    if ($m['userId'] == $_SESSION['user_id']) {
+        $isGroupMember = true;
+        break;
+    }
+}
+require_once 'illegalaccess.php';
+if (!$isGroupMember) {
+    report_illegal_access($conn, $userId, $user['name'] ?? 'Unknown', 'group.php', 'Group ID: ' . $groupId);
+    header('Location: index.php');
+    exit();
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -21,6 +21,12 @@ if (!$user || $user['role'] !== 'Mod') {
     exit();
 }
 
+require_once 'illegalaccess.php';
+if (!$user || $user['role'] !== 'Mod') {
+    report_illegal_access($conn, $userId, $user['name'] ?? 'Unknown', 'admin.php');
+    header('Location: login.php');
+    exit();
+}
 $userName = $user['name'];
 $content = '';
 

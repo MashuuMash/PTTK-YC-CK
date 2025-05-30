@@ -153,6 +153,13 @@ CREATE TABLE IF NOT EXISTS ReportedFeedback (
     FOREIGN KEY (reporterId) REFERENCES User(userId) ON DELETE CASCADE
 );
 
+CREATE TABLE ReportedUser (
+    reportId INT AUTO_INCREMENT PRIMARY KEY,
+    userId INT NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
+);
 -- =======================
 -- Manage version
 -- =======================
