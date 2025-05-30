@@ -1,5 +1,5 @@
 body {
-	background-color: whitesmoke;
+    background-color: whitesmoke;
 }
 
 /* 
@@ -25,6 +25,12 @@ body {
 -- Admin Dashboard CSS
 -- ======================= 
 */
+.content-wrapper {
+	padding: 20px;
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
 
 .sidebar a {
 	color: white;
@@ -209,7 +215,10 @@ body {
 -- Login Page CSS
 -- ======================= 
 */
-
+.login-body {
+	background: linear-gradient(135deg, #2196f3, #00bcd4, #4caf50);
+	height: 100vh;
+}
 .login-wrapper {
 	max-width: 400px;
 	margin: 100px auto;
@@ -217,4 +226,54 @@ body {
 	background: #fff;
 	border-radius: 8px;
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* 
+-- =======================
+-- Forgot password Page CSS
+-- ======================= 
+*/
+.forgot-body {
+	background: linear-gradient(135deg, #2196f3, #00bcd4, #4caf50);
+	height: 100vh;
+}
+
+.forgot-wrapper {
+	max-width: 400px;
+	margin: 100px auto;
+	padding: 20px;
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* 
+-- =======================
+-- Forgot password Page CSS
+-- ======================= 
+*/
+
+.regis-body {
+	background: linear-gradient(135deg, #2196f3, #00bcd4, #4caf50);
+	height: 100vh;
+}
+
+.register-wrapper {
+	max-width: 400px;
+	margin: 100px auto;
+	padding: 20px;
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* 
+-- =======================
+-- Survey Page CSS
+-- ======================= 
+*/
+
+.survey-body {
+	background: linear-gradient(135deg, #2196f3, #00bcd4, #4caf50);
+	height: 100vh;
 }

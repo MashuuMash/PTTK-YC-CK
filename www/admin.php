@@ -264,7 +264,7 @@ switch ($section) {
                 <div class="mb-2">
                     <input type="text" name="question_text" class="form-control" placeholder="Enter question" required>
                 </div>
-                <button type="submit" name="add_question" class="btn btn-success btn-sm">Add Question</button>
+                <button type="submit" name="add_question" class="btn btn-success mb-3">Add Question</button>
             </form>
             ';
 
@@ -288,16 +288,16 @@ switch ($section) {
                         . htmlspecialchars($q['question_text'])
                         . '<span>
                         <a href="#"
-   class="btn btn-sm btn-secondary view-answers-btn"
-   data-question-id="' . $q['questionId'] . '"
->View Answers</a>
+                            class="btn btn-sm btn-secondary view-answers-btn"
+                            data-question-id="' . $q['questionId'] . '"
+                        >View Answers</a>
                         <a href="#"
-   class="btn btn-sm btn-info edit-question-btn"
-   data-bs-toggle="modal"
-   data-bs-target="#editQuestionModal"
-   data-id="' . $q['questionId'] . '"
-   data-text="' . htmlspecialchars($q['question_text'], ENT_QUOTES) . '"
->Edit</a>
+                            class="btn btn-sm btn-info edit-question-btn"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editQuestionModal"
+                            data-id="' . $q['questionId'] . '"
+                        data-text="' . htmlspecialchars($q['question_text'], ENT_QUOTES) . '"
+                        >Edit</a>
                         <a href="admin.php?section=manage_survey&surveyId=' . $survey['surveyId'] . '&deleteQuestion=' . $q['questionId'] . '" class="btn btn-sm btn-danger" onclick="return confirm(\'Delete this question?\')">Remove</a>
                     </span></li>';
                 }
@@ -335,8 +335,8 @@ switch ($section) {
                 . htmlspecialchars($s['title']) . ' (' . $s['start_date'] . ' to ' . $s['end_date'] . ')'
                 . '<span>
                     <a href="admin.php?section=manage_survey&surveyId=' . $s['surveyId'] . '" class="btn btn-sm btn-info">Edit</a>
-                    <a href="admin.php?section=manage_survey&deleteSurvey=' . $s['surveyId'] . '" class="btn btn-sm btn-danger" onclick="return confirm(\'Delete this survey?\')">Delete</a>
-                </span></li>';
+                    <a href="admin.php?section=manage_survey&deleteSurvey=' . $s['surveyId'] . '" class="btn btn-sm btn-danger" onclick="return confirm(\'Delete this survey?\')">Delete</a>         
+                    </span></li>';
         }
         $content .= '</ul>';
 
@@ -673,9 +673,9 @@ if (isset($_GET['fetchAnswers']) && isset($_GET['questionId'])) {
         </div>
     </nav>
     <div class="container-fluid">
-        <div class="row">
+        <div class="row min-vh-100">
             <!-- Sidebar -->
-            <div class="col-2 bg-dark sidebar">
+            <div class="col-3 bg-dark sidebar">
                 <div class="position-sticky pt-3">
                     <h4 class="text-white px-3">Admin Menu</h4>
                     <ul class="nav flex-column">
@@ -702,7 +702,7 @@ if (isset($_GET['fetchAnswers']) && isset($_GET['questionId'])) {
             </div>
 
             <!-- Main Content -->
-            <div class="content col-9 ">
+            <div class="content-wrapper content col-9 ">
                 <?= $content ?>
             </div>
         </div>

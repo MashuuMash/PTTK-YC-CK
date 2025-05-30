@@ -66,10 +66,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="web_version/style.css">
+    <link rel="stylesheet" href="web_versions/style.css">
 </head>
 
-<body class="bg-light">
+<body class="login-body">
     <div class="container">
         <div class="login-wrapper">
             <h2 class="text-center mb-4">Login</h2>
@@ -83,8 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <form method="POST">
                 <div class="mb-3">
                     <label class="form-label">Email</label>
-                    <input type="email" name="email" class="form-control" value="<?= htmlspecialchars($email) ?>"
-                        required autofocus>
+                    <input type="email" name="email" class="form-control" value="<?= htmlspecialchars($email) ?>" placeholder="example@gmail.com" required autofocus>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Password</label>

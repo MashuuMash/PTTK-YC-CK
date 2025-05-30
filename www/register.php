@@ -60,11 +60,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="web_versions/style.css">
 </head>
 
-<body>
+<body class="regis-body">
     <div id="regis_box" class="container">
+        <div class="register-wrapper">
         <h2 class="text-center mb-4">Register</h2>
 
         <?php if ($error): ?>
@@ -77,17 +78,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <form method="POST">
                 <div class="form-group">
                     <label>Email</label>
-                    <input type="email" name="email" class="form-control" required
+                    <input type="email" name="email" class="form-control" placeholder="example@gmail.com" autofocus required
                         value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
                 </div>
                 <div class="form-group">
                     <label>Display Name</label>
-                    <input type="text" name="display_name" class="form-control" required
+                    <input type="text" name="display_name" class="form-control" placeholder="Harry Potter" autofocus required
                         value="<?= htmlspecialchars($_POST['display_name'] ?? '') ?>">
                 </div>
                 <div class="form-group">
                     <label>Password</label>
-                    <input type="password" name="password" class="form-control" required>
+                    <input type="password" name="password" class="form-control" required minlength="6">
                 </div>
                 <div class="form-group">
                     <label>Confirm Password</label>
@@ -99,6 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Already have an account? <a href="login.php">Login here</a>
             </div>
         <?php endif; ?>
+        </div>
     </div>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>

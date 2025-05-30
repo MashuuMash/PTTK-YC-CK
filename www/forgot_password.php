@@ -33,17 +33,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <title>Forgot Password</title>
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="web_versions/style.css">
 </head>
-<body>
-    <div class="container" style="max-width:400px;margin:100px auto;">
-        <h2>Forgot Password</h2>
+<body class="forgot-body">
+    <div class="container">
+        <div class="forgot-wrapper">
+        <h2 class="text-center mb-4">Forgot Password</h2>
         <?php if ($error): ?>
             <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
         <form method="POST">
             <div class="form-group">
                 <label>Email</label>
-                <input type="email" name="email" class="form-control" required>
+                <input type="email" name="email" class="form-control" placeholder="example@gmail.com" autofocus required>
             </div>
             <div class="form-group">
                 <label>Account Name</label>
@@ -51,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <button type="submit" class="btn btn-primary btn-block">Verify</button>
         </form>
+        </div>
     </div>
 </body>
 </html>
