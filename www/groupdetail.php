@@ -203,7 +203,7 @@ if (!$isGroupMember) {
             <button type="button" class="btn btn-danger ms-2" data-bs-toggle="modal" data-bs-target="#deleteGroupModal">
                 Delete Group
             </button>
-            <button type="button" class="btn btn-secondary ms-2" href="group.php">
+            <button type="button" class="btn btn-secondary ms-2" onclick="window.location.href='group.php'">
                 Back to Groups
             </button></br>
         <?php endif; ?>
