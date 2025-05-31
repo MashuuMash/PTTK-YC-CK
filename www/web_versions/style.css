@@ -751,7 +751,20 @@ body {
 
 /* 
 -- =======================
--- Group detail CSS
+-- Profile CSS
 -- ======================= 
 */
+.profile-card:hover {
+    transform: none !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+    border-color: #e3e6ea !important;
+    background: #fff !important;
+}
 
+.edit-profile:hover {
+    transform: none !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+    border-color: #e3e6ea !important;
+    background: #fff !important;
+    
+}
