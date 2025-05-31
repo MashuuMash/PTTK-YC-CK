@@ -128,10 +128,14 @@ switch ($section) {
         // Handle rollback
         if (isset($_POST['rollback_version'])) {
             $versionId = (int) $_POST['version_id'];
-            $versionLabel = $_POST['version_label'];
-            // Find the file (for demo, just show a message)
-            // In real use, you would extract/copy the files from web_versions/ to your live frontend folder
-            $content .= '<div class="alert alert-warning">Rollback to ' . $versionLabel . ' version ID: ' . $versionId . '</div>';
+            $versionLabel = '';
+            $stmt = $conn->prepare("SELECT version_label FROM FrontendVersion WHERE id = ?");
+            $stmt->bind_param("i", $versionId);
+            $stmt->execute();
+            $stmt->bind_result($versionLabel);
+            $stmt->fetch();
+            $stmt->close();
+            $content .= '<div class="alert alert-warning">Rollback to ' . htmlspecialchars($versionLabel) . ' version ID: ' . $versionId . '</div>';
         }
 
         // List versions
@@ -659,7 +663,7 @@ if (isset($_GET['fetchAnswers']) && isset($_GET['questionId'])) {
     <title>Admin Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="web_versions/style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>

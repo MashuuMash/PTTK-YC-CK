@@ -754,6 +754,10 @@ body {
 -- Profile CSS
 -- ======================= 
 */
+.pro-body {
+    background: linear-gradient(135deg, #2196f3, #00bcd4, #4caf50);
+
+}
 .profile-card:hover {
     transform: none !important;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
@@ -767,4 +771,22 @@ body {
     border-color: #e3e6ea !important;
     background: #fff !important;
     
+}
+
+/* 
+-- =======================
+-- reset-password CSS
+-- ======================= 
+*/
+.verify-body {
+    background: linear-gradient(135deg, #2196f3, #00bcd4, #4caf50) !important;
+    height: 100vh;
+}
+.verify-wrapper {
+    max-width: 400px;
+    margin: 100px auto;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }

@@ -1,6 +1,4 @@
 <?php
-// filepath: d:\Code\PTTKYC\PTTK-YC-CK\www\addmember.php
-
 session_start();
 error_log("SESSION user_id: " . ($_SESSION['user_id'] ?? 'not set'));
 require_once 'admin/db.php';

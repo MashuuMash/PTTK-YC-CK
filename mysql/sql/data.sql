@@ -89,6 +89,7 @@ CREATE TABLE Document (
   FOREIGN KEY (documentId) REFERENCES Video(videoId) ON DELETE CASCADE,
   FOREIGN KEY (groupId) REFERENCES `Group`(groupId) ON DELETE CASCADE
 );
+
 CREATE TABLE Miscellaneous (
   miscellaneousId INT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(255) NOT NULL,

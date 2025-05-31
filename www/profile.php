@@ -183,9 +183,9 @@ $conn->close();
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="web_versions/style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="pro-body">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
         <a class="navbar-brand" href="index.php">Video Feedback</a>
         <div class="collapse navbar-collapse">

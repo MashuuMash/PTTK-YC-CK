@@ -48,10 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($error)) {
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-	<link rel="stylesheet" href="/style.css">
+	<link rel="stylesheet" href="style.css">
     <title>Reset Password</title>
 </head>
-<body style="background: #f0f4fa;">
+<body class="verify-body">
     <div class="verify-wrapper">
         <h2>Reset Password</h2>
         <?php if ($error): ?>
