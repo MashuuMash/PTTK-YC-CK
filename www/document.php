@@ -71,7 +71,7 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
         echo '</div></div>';
     }
 }
-$groupId = isset($video['groupId']) ? (int)$video['groupId'] : 0;
+$groupId = isset($video['groupId']) ? (int) $video['groupId'] : 0;
 $stmt = $conn->prepare("SELECT u.userId, u.name, u.email, gm.permission FROM GroupMember gm JOIN User u ON gm.userId = u.userId WHERE gm.groupId = ?");
 $stmt->bind_param("i", $groupId);
 $stmt->execute();
@@ -130,11 +130,11 @@ if (!$isGroupMember) {
     <div class="container-fluid mt-3">
         <div class="row">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <a href="groupdetail.php?groupId=<?= $groupId ?>" class="btn btn-outline-secondary btn-sm">
-            &larr; Back to Group
-        </a>
-    </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a href="groupdetail.php?groupId=<?= $groupId ?>" class="btn btn-outline-secondary btn-sm">
+                    &larr; Back to Group
+                </a>
+            </div>
 
             <!-- Main content (video + timeline + description) -->
             <div class="col-md-6">
@@ -227,6 +227,7 @@ if (!$isGroupMember) {
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
     <script>
         const video = document.getElementById('videoPlayer');
         const comments = document.querySelectorAll('#comments .comment');
@@ -418,29 +419,19 @@ if (!$isGroupMember) {
                 });
         }
     </script>
+    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script>
-        document.getElementById('showFeedbackBtn').onclick = function () {
-            this.classList.add('active');
-            document.getElementById('showDocumentBtn').classList.remove('active');
-            document.getElementById('feedbackSection').style.display = 'block';
-            document.getElementById('liveDocumentSection').style.display = 'none';
-        };
-        document.getElementById('showDocumentBtn').onclick = function () {
-            this.classList.add('active');
-            document.getElementById('showFeedbackBtn').classList.remove('active');
-            document.getElementById('feedbackSection').style.display = 'none';
-            document.getElementById('liveDocumentSection').style.display = 'block';
-        };
-
-        // --- Live Document with Socket.IO ---
         const videoId = <?= (int) $videoId ?>;
-        const socket = io('http://localhost:3000');
         const liveDoc = document.getElementById('liveDoc');
         const status = document.getElementById('liveDocStatus');
         let typingTimeout = null;
         let isLocalChange = false;
 
+        // Connect to Socket.IO server
+        const socket = io('http://localhost:3000');
+
+        // Join the room for this document
         socket.on('connect', () => {
             socket.emit('joinNote', 'video_' + videoId);
             status.textContent = 'Connected';
@@ -488,46 +479,30 @@ if (!$isGroupMember) {
             }, 1000);
         });
 
-        // Optionally: Load initial content from server via AJAX
-        // fetch('get_document.php?videoId=' + videoId).then(r=>r.text()).then(txt=>liveDoc.value=txt);
-        const video = document.getElementById('videoPlayer');
-        const comments = document.querySelectorAll('#comments .comment');
-        const markers = document.querySelectorAll('.feedback-marker');
-
-        function clearHighlights() {
-            document.querySelectorAll('.comment.highlight').forEach(el => el.classList.remove('highlight'));
-        }
-
-        function highlightCurrentFeedback() {
-            const currentTime = Math.floor(video.currentTime);
-            let highlighted = false;
-            comments.forEach(comment => {
-                const ts = parseInt(comment.getAttribute('data-timestamp'), 10);
-                if (ts === currentTime && !highlighted) {
-                    comment.classList.add('highlight');
-                    comment.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    highlighted = true;
-                } else {
-                    comment.classList.remove('highlight');
-                }
-            });
-        }
-
-        if (video) {
-            video.addEventListener('timeupdate', highlightCurrentFeedback);
-        }
-
-        markers.forEach(marker => {
-            marker.addEventListener('click', () => {
-                clearHighlights();
-                const ts = parseInt(marker.dataset.timestamp, 10);
-                comments.forEach(comment => {
-                    if (parseInt(comment.getAttribute('data-timestamp'), 10) === ts) {
-                        comment.classList.add('highlight');
-                        comment.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
+        // Load initial content from server via AJAX
+        function loadLiveDocument() {
+            status.textContent = 'Loading...';
+            liveDoc.value = '';
+            fetch('getdocument.php?videoId=' + videoId)
+                .then(res => res.text())
+                .then(txt => {
+                    liveDoc.value = txt;
+                    status.textContent = 'Loaded';
+                })
+                .catch(() => {
+                    status.textContent = 'Error loading document.';
                 });
-            });
+        }
+
+        // Call loadLiveDocument() when switching to the Live Document tab
+        document.getElementById('showDocumentBtn').addEventListener('click', function () {
+            document.getElementById('feedbackSection').style.display = 'none';
+            document.getElementById('liveDocumentSection').style.display = 'block';
+            loadLiveDocument();
+        });
+        document.getElementById('showFeedbackBtn').addEventListener('click', function () {
+            document.getElementById('liveDocumentSection').style.display = 'none';
+            document.getElementById('feedbackSection').style.display = 'block';
         });
     </script>
 </body>

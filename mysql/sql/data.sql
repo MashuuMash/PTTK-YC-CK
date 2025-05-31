@@ -202,17 +202,81 @@ INSERT INTO User (email, name, password_hash, profile_picture, role)
 VALUES
 ('alice@example.com', 'Alice', '$2y$12$9a2Jf.FsCkL9/.MW7u47tubz9xo46uHMShNuTTYFyQzwJC4x0LDvG', 'images/default_pic.jpg','user'),
 ('bob@example.com', 'Bob', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'images/default_pic.jpg','user'),
-('admin@example.com', 'Admin', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'images/default_pic.jpg','Webowner');
+('admin@example.com', 'Admin', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'images/default_pic.jpg','Webowner'),
+('mod@example.com', 'Moderator', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'images/default_pic.jpg','Mod');
 
 
-INSERT INTO Video (title, description, ownerId, video_link)
+INSERT INTO Video (title, description, ownerId, video_link, video_size)
 VALUES 
-  ('First Video', 'This is the first test video.', 1, 'videos/vid1.mp4'),
-  ('Second Video', 'Second video description.', 1, 'videos/vid2.mp4'),
-  ('Third Video', 'Third video in the list.', 1, 'videos/vid3.mp4');
+  ('First Video', 'This is the first test video.', 1, 'videos/vid1.mp4',15000),
+  ('Second Video', 'Second video description.', 1, 'videos/vid2.mp4',15000),
+  ('Thiết kế', 'Third video in the list.', 1, 'videos/vid3.mp4',15000);
+
+INSERT INTO `Group` (name, createdById) VALUES
+('Group 1', 1),
+('Group 2', 2);
+
+INSERT INTO GroupMember (groupId, userId, permission) VALUES
+(1, 1, 'owner'),
+(1, 2, 'edit'),
+(2, 2, 'owner'),
+(2, 3, 'read');
+
+INSERT INTO GroupResource (name, type, uploadedById, groupId, permission) VALUES
+('Video 1', 'video', 1, 1, 'edit'),
+('Misc 1', 'miscellaneous', 1, 1, 'read'),
+('Misc 2', 'miscellaneous', 2, 2, 'read');
+
+INSERT INTO UserWarning (userId, reason) VALUES
+(2, 'Spamming'),
+(3, 'Inappropriate content');
+
+INSERT INTO CloudProvider (providerName) VALUES
+('AWS'), ('Azure'), ('GCP');
+
+INSERT INTO Video (title, description, ownerId, video_link, groupId, groupResourceId,video_size) VALUES
+('Group Video 1', 'Video for Alpha group', 1, 'videos/vid4.mp4', 1, 1, 15000),
+('Group Video 2', 'Video for Beta group', 2, 'videos/vid5.mp4', 2, 2, 15000);
+
+INSERT INTO Document (documentId, groupId, content) VALUES
+(4, 1, 'Group 1 video document content.'),
+(5, 2, 'Group 2 video document content.');
+
+INSERT INTO Miscellaneous (title, description, ownerId, miscellaneous_link, groupId, groupResourceId, miscellaneous_size) VALUES
+('Misc', 'Group 1 misc file', 1, 'miscellaneous/text1.txt', 1, 1, 12345),
+('Misc', 'Group 2 misc file', 2, 'miscellaneous/text2.txt', 2, 2, 23456);
 
 
-INSERT INTO Feedback (content, timestampInVideo, authorId, videoId)
-VALUES ('Great intro!', 3, 1, 1),
+INSERT INTO Feedback (content, timestampInVideo, authorId, videoId) VALUES
+('Great intro!', 3, 1, 1),
 ('The explanation is very clear here.', 10, 2, 1),
 ('Nice ending transition!', 17, 2, 1);
+
+
+INSERT INTO ReportedVideo (videoId, reporterId, reason) VALUES
+(1, 2, 'Inappropriate content'),
+(2, 1, 'Spam');
+
+
+INSERT INTO ReportedFeedback (feedbackId, reporterId, reason) VALUES
+(1, 2, 'Offensive language'),
+(2, 1, 'Spam');
+
+INSERT INTO ReportedUser (userId, content) VALUES
+(3, 'Illegal access tracked: user Admin (ID: 3) tried to access group.php (Group ID: 1)'),
+(2, 'Illegal access tracked: user Bob (ID: 2) tried to access admin.php');
+
+INSERT INTO FrontendVersion (version_label, description) VALUES
+('web_versions/style.css', 'Initial release'),
+('web_versions/style1.css', 'Bug fixes and improvements');
+
+INSERT INTO Survey (title, description, start_date, end_date) VALUES
+('User Experience Survey', 'Tell us about your experience.', '2024-01-01', '2024-12-31');
+
+INSERT INTO SurveyQuestion (surveyId, question_text) VALUES
+(1, 'How satisfied are you with the platform?'),
+(1, 'What features would you like to see?');
+
+INSERT INTO SurveyAnswer (questionId, userId, answer_text) VALUES
+(1, 1, 'Very satisfied'),
+(2, 2, 'More collaboration tools');

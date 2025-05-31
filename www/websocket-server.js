@@ -3,34 +3,34 @@ const io = require('socket.io')(3000, {
 });
 
 // In-memory store for demo (use DB for production)
-const documentContents = {};
+const noteContents = {};
 
 io.on('connection', socket => {
   console.log('User connected', socket.id);
 
-  socket.on('joindocument', documentId => {
-    socket.join(`document_${documentId}`);
-    console.log(`Socket ${socket.id} joined room document_${documentId}`);
+  socket.on('joinNote', noteId => {
+    socket.join(`note_${noteId}`);
+    console.log(`Socket ${socket.id} joined room note_${noteId}`);
     // Send the latest content to the new user
-    socket.emit('documentUpdated', {
-      documentId,
-      content: documentContents[documentId] || ''
+    socket.emit('noteUpdated', {
+      noteId,
+      content: noteContents[noteId] || ''
     });
   });
 
-  socket.on('editdocument', (data) => {
-    if (!data || !data.documentId || !data.changes) {
-      console.warn('Invalid editdocument data received:', data);
+  socket.on('editNote', (data) => {
+    if (!data || !data.noteId || !data.changes) {
+      console.warn('Invalid editNote data received:', data);
       return;
     }
-    const { documentId, changes } = data;
+    const { noteId, changes } = data;
     // Save latest content in memory
     if (typeof changes.content === 'string') {
-      documentContents[documentId] = changes.content;
+      noteContents[noteId] = changes.content;
     }
     // Broadcast to others
-    socket.to(`document_${documentId}`).emit('documentUpdated', {
-      documentId,
+    socket.to(`note_${noteId}`).emit('noteUpdated', {
+      noteId,
       ...changes
     });
   });
