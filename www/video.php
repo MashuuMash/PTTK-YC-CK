@@ -372,6 +372,19 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
                 });
         });
 
+        document.getElementById('feedbackForm').addEventListener('submit', function (e) {
+            const video = document.getElementById('videoPlayer');
+            const timestampInput = document.getElementById('timestampInput');
+            if (timestampInput && timestampInput.value) {
+                const ts = parseFloat(timestampInput.value);
+                if (video && ts > video.duration) {
+                    alert('Timestamp cannot be longer than video length (' + Math.floor(video.duration) + ' seconds).');
+                    e.preventDefault();
+                    return false;
+                }
+            }
+        });
+
         document.querySelectorAll('.report-btn').forEach(btn => {
             btn.addEventListener('click', function () {
                 document.getElementById('report_type').value = this.dataset.type; // 'video' or 'feedback'
