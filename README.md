@@ -1,1 +1,0 @@
-# PTTK-YC-CK

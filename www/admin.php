@@ -128,6 +128,7 @@ switch ($section) {
         // Handle rollback
         if (isset($_POST['rollback_version'])) {
             $versionId = (int) $_POST['version_id'];
+            // Fetch version_label from DB
             $versionLabel = '';
             $stmt = $conn->prepare("SELECT version_label FROM FrontendVersion WHERE id = ?");
             $stmt->bind_param("i", $versionId);
@@ -135,7 +136,18 @@ switch ($section) {
             $stmt->bind_result($versionLabel);
             $stmt->fetch();
             $stmt->close();
-            $content .= '<div class="alert alert-warning">Rollback to ' . htmlspecialchars($versionLabel) . ' version ID: ' . $versionId . '</div>';
+
+            $src = __DIR__ . "/web_versions/{$versionLabel}.css";
+            $dest = __DIR__ . "/style.css";
+            if (file_exists($src)) {
+                if (copy($src, $dest)) {
+                    $content .= '<div class="alert alert-success">Rollback successful! style.css replaced with ' . htmlspecialchars($versionLabel) . '.css</div>';
+                } else {
+                    $content .= '<div class="alert alert-danger">Failed to copy CSS file.</div>';
+                }
+            } else {
+                $content .= '<div class="alert alert-danger">CSS file not found for this version.</div>';
+            }
         }
 
         // List versions
@@ -149,8 +161,7 @@ switch ($section) {
             <h2>Manage Web Version</h2>
             <form method="POST" enctype="multipart/form-data" class="mb-4">
                 <div class="mb-2">
-                    <label>Version Label</label>
-                    <input type="text" name="version_label" class="form-control" required>
+                    <input type="hidden" name="version_label" id="version_label" value="style">
                 </div>
                 <div class="mb-2">
                     <label>Description</label>
@@ -821,6 +832,19 @@ if (isset($_GET['fetchAnswers']) && isset($_GET['questionId'])) {
                         });
                 });
             });
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            var fileInput = document.querySelector('input[name="version_file"]');
+            var labelInput = document.getElementById('version_label');
+            if (fileInput && labelInput) {
+                fileInput.addEventListener('change', function () {
+                    if (fileInput.files.length > 0) {
+                        var fileName = fileInput.files[0].name;
+                        var label = fileName.replace(/\.[^/.]+$/, ""); 
+                        labelInput.value = label;
+                    }
+                });
+            }
         });
     </script>
 </body>
