@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute();
     $stmt->close();
 
-    echo "OK";
+    header("Location: groupdetail.php?groupId=" . $groupId);
     exit;
 }
 ?>

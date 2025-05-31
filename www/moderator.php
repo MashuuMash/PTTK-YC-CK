@@ -50,7 +50,6 @@ if (!$user || $user['role'] !== 'Mod') {
 $userName = $user['name'];
 $content = '';
 
-// Moderating section only
 // Handle warn/ban actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['warn_user'])) {
     $warnUserId = (int) $_POST['user_id'];
@@ -199,6 +198,44 @@ if ($result->num_rows > 0) {
     $content .= '</table>';
 } else {
     $content .= '<div class="alert alert-info">No reported feedback.</div>';
+}
+
+// List reported user (Illegal Access)
+$content .= '<h2>Reported Users (Illegal Access)</h2>';
+$result = $conn->query("SELECT ru.*, u.name FROM ReportedUser ru JOIN User u ON ru.userId = u.userId ORDER BY ru.created_at DESC");
+if ($result->num_rows > 0) {
+    $content .= '<table class="table table-bordered"><tr><th>User</th><th>Content</th><th>Reported At</th><th>Action</th></tr>';
+    while ($row = $result->fetch_assoc()) {
+        // Count warnings for this user
+        $stmt = $conn->prepare("SELECT COUNT(*) FROM UserWarning WHERE userId=?");
+        $stmt->bind_param("i", $row['userId']);
+        $stmt->execute();
+        $stmt->bind_result($warnCount);
+        $stmt->fetch();
+        $stmt->close();
+
+        $content .= '<tr>
+            <td>' . htmlspecialchars($row['name']) . ' (ID: ' . $row['userId'] . ')</td>
+            <td>' . htmlspecialchars($row['content']) . '</td>
+            <td>' . $row['created_at'] . '</td>
+            <td>
+                <form method="POST" style="display:inline;">
+                    <input type="hidden" name="user_id" value="' . $row['userId'] . '">
+                    <input type="hidden" name="reason" value="Illegal access">
+                    <button type="submit" name="warn_user" class="btn btn-warning btn-sm">Warn</button>
+                </form>';
+        if ($warnCount >= 2) {
+            $content .= '
+                <form method="POST" style="display:inline;">
+                    <input type="hidden" name="user_id" value="' . $row['userId'] . '">
+                    <button type="submit" name="ban_user" class="btn btn-danger btn-sm">Ban</button>
+                </form>';
+        }
+        $content .= '</td></tr>';
+    }
+    $content .= '</table>';
+} else {
+    $content .= '<div class="alert alert-info">No reported users.</div>';
 }
 
 // List banned users
