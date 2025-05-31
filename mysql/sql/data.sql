@@ -10,7 +10,7 @@ CREATE TABLE User (
   name VARCHAR(255) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
-  profile_picture VARCHAR(255),
+  profile_picture VARCHAR(255) DEFAULT 'images/default_pic.jpg',
   role enum('Mod','Webowner','WPmanager','user','banned') DEFAULT 'user'
 );
 -- =======================
@@ -210,9 +210,9 @@ CREATE TABLE SurveyAnswer (
 
 INSERT INTO User (email, name, password_hash, profile_picture, role)
 VALUES
-('alice@example.com', 'Alice', '$2y$12$9a2Jf.FsCkL9/.MW7u47tubz9xo46uHMShNuTTYFyQzwJC4x0LDvG', 'images/default_pic.png','user'),
-('bob@example.com', 'Bob', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'images/default_pic.png','user'),
-('admin@example.com', 'Admin', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'images/default_pic.png','Webowner');
+('alice@example.com', 'Alice', '$2y$12$9a2Jf.FsCkL9/.MW7u47tubz9xo46uHMShNuTTYFyQzwJC4x0LDvG', 'images/default_pic.jpg','user'),
+('bob@example.com', 'Bob', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'images/default_pic.jpg','user'),
+('admin@example.com', 'Admin', '$2y$12$IM.xn9cOzX.7prZH7Fh9.e3b.tHzqFOVabLZ3R6/QMnclH5OqKCFa', 'images/default_pic.jpg','Webowner');
 
 
 INSERT INTO Video (title, description, ownerId, video_link)
