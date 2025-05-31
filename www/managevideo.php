@@ -201,7 +201,7 @@ if ($totalMB > 0) {
     <div class="mb-3">
       <strong>Total data usage:</strong>
       <?= number_format($totalMB, 2) ?> MB / <?= $dataLimitMB ?> MB
-      <div class="progress" style="height: 18px; max-width: 400px;">
+      <div class="progress usage-bar" style="height: 32px; max-width: 700px;">
         <?php foreach ($segments as $seg): ?>
           <div class="progress-bar <?= $seg['class'] ?>" role="progressbar" style="width: <?= $seg['percent'] ?>%;"
             aria-valuenow="<?= $seg['mb'] ?>" aria-valuemin="0" aria-valuemax="<?= $dataLimitMB ?>"
