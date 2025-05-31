@@ -183,7 +183,7 @@ $conn->close();
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="web_versions/style.css">
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
@@ -235,7 +235,7 @@ $conn->close();
     <div class="row justify-content-center">
         <!-- Profile Card -->
         <div class="col-md-5 mb-4">
-            <div class="card shadow-sm">
+            <div class="card profile-card shadow-sm">
                 <div class="card-body text-center">
                     <div style="position: relative; display: inline-block;">
                         <img src="<?= isset($user['profile_picture']) && $user['profile_picture'] ? htmlspecialchars($user['profile_picture']) : '/images/default_pic.jpg' ?>"
@@ -254,7 +254,7 @@ $conn->close();
         </div>
         <!-- Edit Profile Card -->
         <div class="col-md-7">
-            <div class="card shadow-sm">
+            <div class="card edit-profile shadow-sm">
                 <div class="card-body">
                     <h4 id="edit_profile" class="mb-3">Edit Profile</h4>
                     <?php if ($message): ?>
