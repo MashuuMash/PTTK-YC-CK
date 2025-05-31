@@ -245,24 +245,44 @@ if (!$isGroupMember) {
 
         video.addEventListener('timeupdate', () => {
             const currentTime = Math.floor(video.currentTime);
+            let highlighted = false;
             comments.forEach(comment => {
                 const ts = parseInt(comment.getAttribute('data-timestamp'), 10);
-                const visible = currentTime >= ts && currentTime < ts + 2;
-                comment.classList.toggle('visible', visible);
+                if (ts === currentTime && !highlighted) {
+                    comment.classList.add('highlight');
+                    comment.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    highlighted = true;
+                } else {
+                    comment.classList.remove('highlight');
+                }
             });
         });
 
-        video.addEventListener('loadedmetadata', () => {
-            const duration = video.duration;
+        function positionMarkers() {
+            const video = document.getElementById('videoPlayer');
             const timeline = document.getElementById('feedbackTimeline');
+            const markers = document.querySelectorAll('.feedback-marker');
+            if (!video || !timeline || !markers.length) return;
+
+            const duration = video.duration || 1; // Prevent division by zero
             const timelineWidth = timeline.offsetWidth;
 
             markers.forEach(marker => {
                 const ts = parseInt(marker.dataset.timestamp, 10);
-                const left = (ts / duration) * timelineWidth;
-                marker.style.left = left + 'px';
+                // Clamp ts to [0, duration]
+                const safeTs = Math.max(0, Math.min(ts, duration));
+                // Center marker
+                const left = (safeTs / duration) * timelineWidth - marker.offsetWidth / 2;
+                marker.style.left = `${left}px`;
             });
-        });
+        }
+
+        // Position markers after video metadata is loaded
+        video.addEventListener('loadedmetadata', positionMarkers);
+        // Also reposition on window resize
+        window.addEventListener('resize', positionMarkers);
+        // And after DOM is loaded (in case timeline is visible before video loads)
+        document.addEventListener('DOMContentLoaded', positionMarkers);
 
 
         markers.forEach(marker => {
@@ -470,6 +490,45 @@ if (!$isGroupMember) {
 
         // Optionally: Load initial content from server via AJAX
         // fetch('get_document.php?videoId=' + videoId).then(r=>r.text()).then(txt=>liveDoc.value=txt);
+        const video = document.getElementById('videoPlayer');
+        const comments = document.querySelectorAll('#comments .comment');
+        const markers = document.querySelectorAll('.feedback-marker');
+
+        function clearHighlights() {
+            document.querySelectorAll('.comment.highlight').forEach(el => el.classList.remove('highlight'));
+        }
+
+        function highlightCurrentFeedback() {
+            const currentTime = Math.floor(video.currentTime);
+            let highlighted = false;
+            comments.forEach(comment => {
+                const ts = parseInt(comment.getAttribute('data-timestamp'), 10);
+                if (ts === currentTime && !highlighted) {
+                    comment.classList.add('highlight');
+                    comment.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    highlighted = true;
+                } else {
+                    comment.classList.remove('highlight');
+                }
+            });
+        }
+
+        if (video) {
+            video.addEventListener('timeupdate', highlightCurrentFeedback);
+        }
+
+        markers.forEach(marker => {
+            marker.addEventListener('click', () => {
+                clearHighlights();
+                const ts = parseInt(marker.dataset.timestamp, 10);
+                comments.forEach(comment => {
+                    if (parseInt(comment.getAttribute('data-timestamp'), 10) === ts) {
+                        comment.classList.add('highlight');
+                        comment.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
+        });
     </script>
 </body>
 
