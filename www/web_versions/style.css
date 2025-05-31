@@ -62,8 +62,26 @@ body {
 	padding: 12px;
 	margin-bottom: 30px;
 	max-width: 640px;
+    box-sizing: border-box;
+    overflow: hidden;
+    transition: box-shadow 0.22s cubic-bezier(.4,0,.2,1), transform 0.22s cubic-bezier(.4,0,.2,1);
 }
-
+.video-card:hover {
+    box-shadow: 0 8px 32px rgba(33,150,243,0.18), 0 1.5px 8px rgba(0,0,0,0.08);
+    transform: translateY(-8px) scale(1.025);
+    border-color: #2196f3;
+    background: #fafdff;
+    z-index: 2;
+}
+.video-card video {
+    width: 100% !important;
+    height: auto;
+    display: block;
+    max-width: 100%;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    background: #000;
+}
 .video-card h2 .video-link {
 	color: black !important;
 	text-decoration: none !important;
@@ -72,21 +90,166 @@ body {
 .video-card h2 .video-link:hover {
 	text-decoration: underline !important;
 }
+#videoContainer {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+    justify-items: center;
+}
+.video-card {
+    width: 100%;
+    max-width: 600px;
+}
+@media (max-width: 900px) {
+    #videoContainer {
+        grid-template-columns: 1fr;
+    }
+}
+#searchForm .form-control {
+    font-size: 1.2rem;
+    height: 52px;
+    padding: 12px 18px;
+}
 
+#searchForm .btn {
+    font-size: 1.2rem;
+    height: 52px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 /* 
 -- =======================
 -- Video.php CSS
 -- ======================= 
 */
+.video-page .col-md-6:first-child {
+    border: 1px solid #ccc;
+    padding: 18px 18px 12px 18px;
+    margin-bottom: 30px;
+    max-width: 940px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(33,150,243,0.04);
+    
+}
 
+.video-page .col-md-6:first-child video {
+    width: 100% !important;
+    height: auto;
+    display: block;
+    max-width: 100%;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    background: #000;
+}
+.video-page .col-md-6:first-child h3 {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 10px;
+}
 .comment {
 	display: none;
 }
 
-.comment.visible {
+.comment {
 	display: block;
 }
+.comment.highlight {
+    background: #fffbe6 !important;
+    border: 2px solid #ffc107 !important;
+    box-shadow: 0 0 8px 2px #ffe082;
+    transition: background 0.2s, border 0.2s, box-shadow 0.2s;
+}
+.comment .edit-btn,
+.comment .btn-outline-danger {
+    position: absolute;
+    top: 10px;
+    z-index: 2;
+    min-width: 60px;
+    min-height: 32px;
+    padding: 0 16px;
+    border-radius: 7px;
+    border: none;
+    overflow: hidden;
+    color: #fff !important;
+    background-repeat: no-repeat;
+    background-position: center left 10px;
+    background-size: 20px 20px;
+    box-shadow: none;
+    font-size: 1rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
 
+/* Edit button style */
+.comment .edit-btn {
+    right: 86px;
+    background-color: #2196f3 !important;
+}
+
+/* Delete button style */
+.comment .btn-outline-danger {
+    right: 10px;
+    background-color: #dc3545 !important;
+}
+
+/* Show button text, remove icon backgrounds */
+.comment .edit-btn span,
+.comment .btn-outline-danger span,
+.comment .edit-btn::before,
+.comment .btn-outline-danger::before {
+    display: inline !important;
+    background: none !important;
+    content: none !important;
+}
+
+/* Hide button text for accessibility */
+.comment .edit-btn span,
+.comment .btn-outline-danger span,
+.comment .edit-btn::before,
+.comment .btn-outline-danger::before {
+    display: none !important;
+}
+.comment .edit-btn:hover,
+.comment .edit-btn:focus {
+    background-color: #fff !important;
+    color: #2196f3 !important;
+    border: 1.5px solid #2196f3 !important;
+    transition: background 0.18s, color 0.18s, border 0.18s;
+}
+
+/* Delete button hover: white background, red text */
+.comment .btn-outline-danger:hover,
+.comment .btn-outline-danger:focus {
+    background-color: #fff !important;
+    color: #dc3545 !important;
+    border: 1.5px solid #dc3545 !important;
+    transition: background 0.18s, color 0.18s, border 0.18s;
+}
+/* Make sure the feedback card is positioned relatively for absolute buttons */
+.comment .card-body {
+    position: relative;
+    padding-top: 16px !important; /* Add space for buttons */
+}
+.comment .card-body strong {
+    margin-bottom: 2px !important;
+    display: block;
+}
+.comment .card-body .reply-btn {
+    margin-right: 5px;
+}
+/* Optionally, reduce margin for the feedback content */
+.comment .card-body p {
+    margin-top: 2px !important;
+    margin-bottom: 6px !important;
+}
 #feedbackTimeline {
 	position: relative;
 	width: 100%;
@@ -94,17 +257,26 @@ body {
 	background: #eee;
 	border-radius: 4px;
 }
-
 .feedback-marker {
-	position: absolute;
-	top: 0;
-	width: 6px;
-	height: 100%;
-	background: red;
-	cursor: pointer;
-	border-radius: 2px;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    background: #f5736f !important;
+    border: 2.5px solid #fff !important;
+    border-radius: 50% !important;
+    box-shadow: 0 2px 8px rgba(33,150,243,0.18) !important;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: box-shadow 0.18s, background 0.18s;
+    z-index: 2;
+    display: block;
 }
-
+.feedback-marker:hover {
+    box-shadow: 0 0 0 6px rgba(85, 1, 1, 0.18) !important;
+    background: #ff0000 !important;
+}
 #feedbackPopup {
 	position: absolute;
 	background: #fff;
@@ -130,25 +302,22 @@ body {
 	flex: 1;
 	overflow: hidden;
 }
-
-.video-page .row {
-	height: 100%;
-	overflow: hidden;
-}
-
-.video-page .col-md-6 {
-	overflow: hidden;
-}
-
 .video-page #comments {
 	height: calc(100vh - 350px);
 	overflow-y: auto;
+    min-height: 120px;
 }
 
 .video-page #feedbackSection {
-	display: flex;
-	flex-direction: column;
-	height: calc(100vh - 100px);
+    display: flex;
+    flex-direction: column;
+    height: 740px;
+    max-width: 1000px;
+    min-width: 320px;
+    width: 100%;
+    margin: 0;
+    padding: 12px 0 12px 24px;
+    box-sizing: border-box;
 }
 
 .video-page #feedbackForm {
@@ -159,6 +328,39 @@ body {
 	z-index: 1;
 }
 
+.btn.report-btn[data-type="video"] {
+    background: #dc3545;
+    color: #fff;
+    border: 1.5px solid #dc3545;
+    font-weight: 600;
+    position: relative;
+    padding-left: 2.2em;
+    transition: background 0.18s, color 0.18s, border 0.18s;
+}
+
+.btn.report-btn[data-type="video"]::before {
+    content: "\2691"; /* Unicode outlined flag */
+    position: absolute;
+    left: 0.9em;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2em;
+    color: #fff;
+    font-weight: normal;
+    pointer-events: none;
+}
+
+.btn.report-btn[data-type="video"]:hover,
+.btn.report-btn[data-type="video"]:focus {
+    background: #fff;
+    color: #dc3545;
+    border-color: #dc3545;
+}
+
+.btn.report-btn[data-type="video"]:hover::before,
+.btn.report-btn[data-type="video"]:focus::before {
+    color: #dc3545;
+}
 /* 
 -- =======================
 -- Document.php CSS (xài chung với video.php một số phần)
@@ -198,8 +400,14 @@ body {
 
 .document_page #feedbackSection {
 	display: flex;
-	flex-direction: column;
-	height: calc(100vh - 100px);
+    flex-direction: column;
+    height: 480px; /* Match the reduced height of the video page */
+    max-width: 1000px;
+    min-width: 320px;
+    width: 100%;
+    margin: 0;
+    padding: 12px 0 12px 24px;
+    box-sizing: border-box;
 }
 
 .document_page #feedbackForm {
@@ -525,3 +733,4 @@ body {
 .mb-3 > .btn.btn-primary {
     margin-top: 32px;
 }
+

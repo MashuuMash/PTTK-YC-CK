@@ -85,6 +85,7 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
         echo '</div></div>';
     }
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -244,14 +245,31 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
             });
         }
 
-        video.addEventListener('timeupdate', () => {
-            const currentTime = Math.floor(video.currentTime);
-            comments.forEach(comment => {
-                const ts = parseInt(comment.getAttribute('data-timestamp'), 10);
-                const visible = currentTime >= ts && currentTime < ts + 2;
-                comment.classList.toggle('visible', visible);
+        function positionMarkers() {
+            const video = document.getElementById('videoPlayer');
+            const timeline = document.getElementById('feedbackTimeline');
+            const markers = document.querySelectorAll('.feedback-marker');
+            if (!video || !timeline || !markers.length) return;
+
+            const duration = video.duration || 1; // Prevent division by zero
+            const timelineWidth = timeline.offsetWidth;
+
+            markers.forEach(marker => {
+                const ts = parseInt(marker.dataset.timestamp, 10);
+                // Clamp ts to [0, duration]
+                const safeTs = Math.max(0, Math.min(ts, duration));
+                // Calculate left position, minus half marker width for center alignment
+                const left = (safeTs / duration) * timelineWidth - marker.offsetWidth / 2;
+                marker.style.left = `${left}px`;
             });
-        });
+        }
+
+        // Position markers after video metadata is loaded
+        document.getElementById('videoPlayer').addEventListener('loadedmetadata', positionMarkers);
+        // Also reposition on window resize
+        window.addEventListener('resize', positionMarkers);
+        // And after DOM is loaded (in case timeline is visible before video loads)
+        document.addEventListener('DOMContentLoaded', positionMarkers);
 
         video.addEventListener('loadedmetadata', () => {
             const duration = video.duration;
@@ -361,6 +379,42 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
                 document.getElementById('report_reason').value = '';
                 var modal = new bootstrap.Modal(document.getElementById('reportModal'));
                 modal.show();
+            });
+        });
+        function clearHighlights() {
+    document.querySelectorAll('.comment.highlight').forEach(el => el.classList.remove('highlight'));
+}
+
+// Highlight feedback at current time
+        function highlightCurrentFeedback() {
+            const currentTime = Math.floor(video.currentTime);
+            let highlighted = false;
+            document.querySelectorAll('.comment').forEach(el => {
+                const ts = parseInt(el.getAttribute('data-timestamp'), 10);
+                if (ts === currentTime && !highlighted) {
+                    el.classList.add('highlight');
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    highlighted = true;
+                } else {
+                    el.classList.remove('highlight');
+                }
+            });
+        }
+
+        // Listen for timeupdate to highlight feedback
+        video.addEventListener('timeupdate', highlightCurrentFeedback);
+
+        // Highlight and scroll when clicking a marker
+        markers.forEach(marker => {
+            marker.addEventListener('click', () => {
+                clearHighlights();
+                const ts = parseInt(marker.dataset.timestamp, 10);
+                document.querySelectorAll('.comment').forEach(el => {
+                    if (parseInt(el.getAttribute('data-timestamp'), 10) === ts) {
+                        el.classList.add('highlight');
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
             });
         });
     </script>
