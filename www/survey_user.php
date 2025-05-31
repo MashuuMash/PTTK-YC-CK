@@ -8,33 +8,32 @@ $surveys = [];
 $result = $conn->query("SELECT * FROM Survey WHERE start_date <= '$today' AND end_date >= '$today' ORDER BY start_date DESC");
 while ($row = $result->fetch_assoc()) {
     $surveys[] = $row;
-
+}
 // Login check
-$isLoggedIn = isset($_SESSION['user_id']);
-$userId = $isLoggedIn ? $_SESSION['user_id'] : null;
-$user = null;
-if ($isLoggedIn) {
-    $stmt = $conn->prepare("SELECT profile_picture, name FROM User WHERE userId = ?");
-    $stmt->bind_param("i", $userId);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $user = $result->fetch_assoc();
-    $stmt->close();
-}
+    $isLoggedIn = isset($_SESSION['user_id']);
+    $userId = $isLoggedIn ? $_SESSION['user_id'] : null;
+    $user = null;
+    if ($isLoggedIn) {
+        $stmt = $conn->prepare("SELECT profile_picture, name FROM User WHERE userId = ?");
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
+        $stmt->close();
+    }
 
-// Role check
-$user = null;
-$userRole = null;
-if ($isLoggedIn) {
-    $stmt = $conn->prepare("SELECT profile_picture, name, role FROM User WHERE userId = ?");
-    $stmt->bind_param("i", $userId);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $user = $result->fetch_assoc();
-    $userRole = $user['role'] ?? null;
-    $stmt->close();
-}
-}
+    // Role check
+    $user = null;
+    $userRole = null;
+    if ($isLoggedIn) {
+        $stmt = $conn->prepare("SELECT profile_picture, name, role FROM User WHERE userId = ?");
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
+        $userRole = $user['role'] ?? null;
+        $stmt->close();
+    }
 ?>
 <!DOCTYPE html>
 <html>
