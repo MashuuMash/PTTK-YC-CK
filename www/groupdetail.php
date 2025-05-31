@@ -128,7 +128,7 @@ if (!$isGroupMember) {
     <meta charset="UTF-8">
     <title>Group Detail</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    
+
 </head>
 
 <body>
@@ -796,5 +796,46 @@ if (!$isGroupMember) {
 
 
 </body>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function ajaxFormSubmit(formId) {
+        const form = document.getElementById(formId);
+        if (!form) return;
+        form.onsubmit = function (e) {
+            e.preventDefault();
+            const formData = new FormData(form);
+            const action = form.getAttribute('data-action'); // Use data-action!
+            fetch(action, {
+                method: 'POST',
+                body: formData
+            })
+                .then(res => {
+                    if (res.ok) {
+                        // Close modal
+                        const modal = bootstrap.Modal.getInstance(form.closest('.modal'));
+                        if (modal) modal.hide();
+                        // Reload the page or section
+                        location.reload();
+                    } else {
+                        alert('Failed to process. Please try again.');
+                    }
+                })
+                .catch(() => alert('Failed to process. Please try again.'));
+        };
+    }
+
+    // Attach AJAX to all edit/delete forms for videos and misc
+    document.addEventListener('DOMContentLoaded', function () {
+        <?php foreach ($groupVideos as $video): ?>
+            ajaxFormSubmit('editVideoForm<?= $video['videoId'] ?>');
+            ajaxFormSubmit('deleteVideoForm<?= $video['videoId'] ?>');
+        <?php endforeach; ?>
+        <?php foreach ($miscResources as $res): ?>
+            ajaxFormSubmit('editMiscForm<?= $res['resourceId'] ?>');
+            ajaxFormSubmit('deleteMiscForm<?= $res['resourceId'] ?>');
+        <?php endforeach; ?>
+    });
+</script>
 
 </html>
