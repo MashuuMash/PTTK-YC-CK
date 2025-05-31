@@ -511,3 +511,17 @@ body {
     background-position: center;
     background-size: 60% 60%;
 }
+.usage-bar {
+    height: 32px !important;
+    max-width: 700px !important;
+    border-radius: 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(33,150,243,0.08);
+}
+.usage-bar .progress-bar {
+    font-size: 1.1rem;
+    line-height: 32px;
+}
+.mb-3 > .btn.btn-primary {
+    margin-top: 32px;
+}
