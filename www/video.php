@@ -145,7 +145,7 @@ function renderFeedback($feedbacks, $feedbackTree, $parent = 0)
     </nav>
 
     <div class="container-fluid mt-3">
-        <div class="row">
+        <div class="row flex-nowrap">
 
             <!-- Main content (video + timeline + description) -->
             <div class="col-md-6">
