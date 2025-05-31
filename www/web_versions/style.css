@@ -150,8 +150,6 @@ body {
 
 /* Optional: Make the container fluid take full width */
 .video-page .container-fluid {
-    width: 100vw;
-    max-width: 100vw;
     overflow-x: auto;
 }
 .video-page .col-md-6:first-child video {
