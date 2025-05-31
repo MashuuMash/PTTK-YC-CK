@@ -277,3 +277,237 @@ body {
 	background: linear-gradient(135deg, #2196f3, #00bcd4, #4caf50);
 	height: 100vh;
 }
+
+/* 
+-- =======================
+-- Group CSS
+-- ======================= 
+*/
+.group-card-link{
+    text-decoration: none !important;
+    color: inherit !important;
+}
+.group-container {
+    margin-top: 60px;
+    padding: 40px 0 60px 0;
+    background: #f8fafc;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    min-height: 80vh;
+}
+
+.group-header {
+    margin-bottom: 40px;
+    text-align: center;
+}
+
+.group-header h2 {
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #222;
+    margin-bottom: 18px;
+}
+
+.group-header .btn {
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 10px 28px;
+    border-radius: 24px;
+    box-shadow: 0 2px 8px rgba(33,150,243,0.08);
+    transition: background 0.2s, box-shadow 0.2s;
+}
+
+.group-header .btn-primary {
+    background: linear-gradient(90deg, #2196f3 60%, #00bcd4 100%);
+    border: none;
+}
+
+.group-header .btn-primary:hover {
+    background: linear-gradient(90deg, #00bcd4 60%, #2196f3 100%);
+    box-shadow: 0 4px 16px rgba(33,150,243,0.12);
+}
+
+.group-card-link {
+    text-decoration: none !important;
+    color: inherit !important;
+}
+
+.group-card {
+    border: 1px solid #e3e6ea;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(33,150,243,0.04);
+    transition: transform 0.15s, box-shadow 0.15s;
+    background: #fff;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.group-card:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 8px 32px rgba(33,150,243,0.12);
+    border-color: #2196f3;
+}
+
+.group-card .card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.group-card .badge {
+    font-size: 0.95rem;
+    padding: 6px 14px;
+    border-radius: 12px;
+}
+
+.group-card .card-text {
+    color: #555;
+    font-size: 1rem;
+    margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+    .group-container {
+        padding: 20px 0 40px 0;
+    }
+    .group-header h2 {
+        font-size: 1.3rem;
+    }
+    .group-card .card-title {
+        font-size: 1.05rem;
+    }
+}
+
+/* 
+-- =======================
+-- Manage video CSS
+-- ======================= 
+*/
+.container .card {
+    border: 1px solid #e3e6ea;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(33,150,243,0.04);
+    transition: transform 0.15s, box-shadow 0.15s;
+    background: #fff;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.container .card:hover {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow: 0 8px 32px rgba(33,150,243,0.12);
+    border-color: #2196f3;
+}
+
+.container .card-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 10px;
+}
+
+.manage-video-title {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 32px;
+    letter-spacing: 1px;
+    color: #222;
+}
+
+.btn.btn-primary {
+    background: linear-gradient(90deg, #2196f3 60%, #00bcd4 100%);
+    border: none;
+}
+.btn.btn-primary:hover {
+    background: linear-gradient(90deg, #00bcd4 60%, #2196f3 100%);
+    box-shadow: 0 4px 16px rgba(33,150,243,0.12);
+}
+
+.container .card-text {
+    color: #555;
+    font-size: 1rem;
+    margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+    .container .card-title {
+        font-size: 1.05rem;
+    }
+}
+
+.container .card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    min-height: 180px; /* Ensures enough space for buttons */
+    justify-content: center;
+    padding-top: 32px;
+    padding-bottom: 24px;
+}
+
+/* Watch button: big and centered */
+.container .card-body .btn-primary {
+    font-size: 1.15rem;
+    padding: 14px 40px;
+    border-radius: 24px;
+    font-weight: 600;
+    margin: 18px 0 16px 0;
+    align-self: center;
+    background: linear-gradient(90deg, #2196f3 60%, #00bcd4 100%);
+    color: #fff !important;
+    border: none;
+    box-shadow: 0 2px 8px rgba(33,150,243,0.08);
+    transition: background 0.2s, box-shadow 0.2s;
+}
+.container .card-body .btn-primary:hover {
+    background: linear-gradient(90deg, #00bcd4 60%, #2196f3 100%);
+    color: #fff !important;
+    box-shadow: 0 4px 16px rgba(33,150,243,0.12);
+}
+
+/* Edit and Delete buttons: top right, smaller, side by side */
+.container .card-body .btn-warning,
+.container .card-body .btn-danger {
+    position: absolute;
+    top: 14px;
+    z-index: 2;
+    min-width: 32px;
+    min-height: 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 7px;
+    background-color: #ffc107; /* For Edit */
+    color: transparent; /* Hide text */
+    box-shadow: none;
+    border: none;
+    overflow: hidden;
+}
+
+.container .card-body .btn-warning {
+    right: 46px;
+    background-color: #008cff;
+    background-image: url('https://img.icons8.com/ios/50/000000/edit--v1.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 60% 60%;
+}
+
+.container .card-body .btn-danger {
+    right: 10px;
+    background-color: #dc3545;
+    background-image: url('https://img.icons8.com/ios/50/000000/delete-forever.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 60% 60%;
+}

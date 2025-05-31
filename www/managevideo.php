@@ -140,6 +140,7 @@ if ($totalMB > 0) {
   <meta charset="UTF-8">
   <title>Manage Videos</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="web_versions/style.css">
 </head>
 <body>
      <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
@@ -188,7 +189,7 @@ if ($totalMB > 0) {
         </div>
     </nav>
   <div class="container mt-4">
-    <h2>Your Videos</h2>
+    <h2 class="manage-video-title">Your Videos</h2>
     <?php if (!empty($_SESSION['upload_error'])): ?>
       <div class="alert alert-danger alert-dismissible fade show"
            role="alert"
