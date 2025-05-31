@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Delete from miscellaneous
-    $stmt = $conn->prepare("DELETE FROM miscellaneous WHERE groupResourceId = ?");
+    $stmt = $conn->prepare("DELETE FROM video WHERE groupResourceId = ?");
     $stmt->bind_param("i", $resourceId);
     $stmt->execute();
     $stmt->close();
